@@ -4,6 +4,7 @@ import type { Exact, Reply, Request, RoadChange } from "./host";
 export interface Port {
   postMessage(message: unknown): void;
   onmessage: ((event: { data: unknown }) => void) | null;
+  onerror?: ((event: Event) => void) | null;
 }
 
 export type EngineClient = ReturnType<typeof createClient>;
@@ -12,6 +13,7 @@ export type EngineClient = ReturnType<typeof createClient>;
 export function createClient(port: Port) {
   let ids = 0;
   let runId = 0;
+  let broken = false;
   const loads = new Map<number, { done: (info: CityInfo) => void; fail: (e: Error) => void }>();
   const searches = new Map<number, (node: number | null) => void>();
   const lookups = new Map<number, (streets: Street[]) => void>();
@@ -23,6 +25,14 @@ export function createClient(port: Port) {
   const listen = <T>(to: Set<T>, f: T) => {
     to.add(f);
     return () => void to.delete(f);
+  };
+
+  // The worker's own file failed to load, or it crashed.
+  port.onerror = () => {
+    broken = true;
+    if (!loads.size) errors.forEach((f) => f("the worker stopped"));
+    loads.forEach((l) => l.fail(new Error("the engine could not start")));
+    loads.clear();
   };
 
   port.onmessage = ({ data }) => {
@@ -56,8 +66,11 @@ export function createClient(port: Port) {
   };
 
   return {
+    /** The worker is gone, so only a new page can help. */
+    broken: () => broken,
     /** Never settles if another city is chosen first. */
     loadCity(city: CityId): Promise<CityInfo> {
+      if (broken) return Promise.reject(new Error("the engine could not start"));
       const id = ++ids;
       loads.clear();
       return new Promise((done, fail) => {

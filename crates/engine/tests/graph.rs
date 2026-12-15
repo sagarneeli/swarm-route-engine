@@ -1,3 +1,5 @@
+mod common;
+
 use engine::{Change, CostView, EdgeParts, Effect, EngineError, Graph, GraphParts};
 
 /// About 100 m of latitude.
@@ -144,4 +146,13 @@ fn invalid_changes_rejected() {
     }
     let change = Change { iteration: 0, edge: 4, effect: Effect::Blocked };
     assert_eq!(c.apply(&change), Err(EngineError::UnknownEdge(4)));
+}
+
+#[test]
+fn a_click_in_the_middle_of_a_long_road_finds_its_nearer_end() {
+    let m = 1.0 / 111_195.0;
+    let g = common::small(&[(0.0, 0.0), (1000.0, 0.0)], &[(0, 1, 60.0), (1, 0, 60.0)]);
+    assert_eq!(g.nearest(400.0 * m, 20.0 * m, 250.0), Some(0));
+    assert_eq!(g.nearest(600.0 * m, 20.0 * m, 250.0), Some(1));
+    assert_eq!(g.nearest(400.0 * m, 300.0 * m, 250.0), None);
 }

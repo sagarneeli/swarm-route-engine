@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import demos from "../../../data/demos.json";
 import type { EngineClient } from "../engine/client";
-import { insertChanges } from "../engine/host";
+import { insertChanges, type RoadChange } from "../engine/host";
 import {
   cityOf,
   MANIFESTS,
@@ -27,6 +27,7 @@ export const LAP_MS = 900;
 const EXTRA_LAPS = 30;
 export const MAX_STOPS = 25;
 const MAX_CHANGES = 500;
+const NO_LAPS = "This run has no laps left. Restart it to change roads.";
 
 export const SETTINGS: Settings = { ants: 200, iterations: 60, alpha: 1, beta: 4, evaporation: 0.1, seed: 1 };
 
@@ -70,6 +71,8 @@ export interface State {
   slowBy: Slowdown;
   oneWay: boolean;
   notice: string | null;
+  /** The last city download failed and can be tried again. */
+  failed: boolean;
   theme: "light" | "dark";
   basemapFailed: boolean;
 }
@@ -116,10 +119,14 @@ export function createApp(client: EngineClient, options: Options) {
     slowBy: 2,
     oneWay: false,
     notice: null,
+    failed: false,
     theme: options.dark ? "dark" : "light",
     basemapFailed: false,
   };
   let roadsChangedAt = 0;
+  let again = () => {};
+  /** Point edits wait for each other, so quick clicks are not lost. */
+  let edits: Promise<unknown> = Promise.resolve();
   const listeners = new Set<() => void>();
   const set = (next: Partial<State>) => {
     state = { ...state, ...next };
@@ -140,7 +147,15 @@ export function createApp(client: EngineClient, options: Options) {
     if (added.length) performance.measure?.("reroute", { start: roadsChangedAt });
     const steps = state.bestByLap.filter((b) => b.lap < lap);
     const scenario = state.scenario!;
+    // The ants' time no longer holds once a road on their route changes.
+    const outdated = added.some((c) => state.ants?.edges.includes(c.edge));
+    // The change was made during the last lap, so it landed after the end.
+    const late = added.length > 0 && state.status === "finished";
+    if (late && scenario.settings.iterations + EXTRA_LAPS > 500) {
+      return begin({ notice: NO_LAPS });
+    }
     set({
+      ...(outdated && { ants: null }),
       exact: report,
       points,
       pointNames,
@@ -152,8 +167,13 @@ export function createApp(client: EngineClient, options: Options) {
         demo: null,
       }),
     });
+    if (late) {
+      extend();
+      client.resume();
+    }
   });
-  client.onComparison((comparison) => set({ comparison }));
+  // A run that has moved on no longer matches its comparison.
+  client.onComparison((comparison) => state.status === "finished" && set({ comparison }));
   client.onError((message) => {
     console.error(message);
     set({ status: "paused", notice: "The engine stopped. Restart the run or choose another city." });
@@ -192,12 +212,13 @@ export function createApp(client: EngineClient, options: Options) {
   }
 
   async function selectCity(city: CityId, wanted?: Scenario, notice?: string) {
-    set({ loading: city, notice: null });
+    set({ loading: city, notice: null, failed: false });
+    again = () => void selectCity(city, wanted, notice);
     const info = await Promise.race([client.loadCity(city).catch(() => null), replaced(city)]);
     if (info === "replaced") return;
     if (!info) {
       const failed = `${cityOf(city).name} could not be downloaded. Check your connection and try again.`;
-      return set({ loading: null, notice: failed });
+      return set({ loading: null, notice: failed, failed: true });
     }
     // A new city keeps the kind of trip, but not the visitor's points.
     const demo = wanted ? null : (state.demo ?? "route");
@@ -212,6 +233,18 @@ export function createApp(client: EngineClient, options: Options) {
     if (state.run !== run || state.loading) return null;
     if (node === null) set({ notice: "Choose a point on a street inside the map area." });
     return node;
+  }
+
+  function edit(point: LonLat, then: (node: number) => void) {
+    const { view } = state;
+    const done = edits.then(async () => {
+      // The visitor opened another trip before this edit's turn came.
+      if (state.view !== view) return;
+      const node = await snap(point);
+      if (node !== null) then(node);
+    });
+    edits = done.catch(() => {});
+    return done;
   }
 
   function place(index: number, node: number) {
@@ -230,27 +263,37 @@ export function createApp(client: EngineClient, options: Options) {
     set({ tool: "stop" });
   }
 
+  function extend() {
+    const scenario = state.scenario!;
+    const iterations = scenario.settings.iterations + EXTRA_LAPS;
+    client.setLaps(iterations);
+    set({
+      scenario: { ...scenario, settings: { ...scenario.settings, iterations } },
+      status: "running",
+      comparison: null,
+    });
+  }
+
   function changeRoads(edges: number[], effect: Effect) {
-    const { scenario, info, oneWay, status } = state;
-    if (!scenario || !info || !edges.length) return;
+    const { info, oneWay } = state;
+    if (!info) return;
     const both = oneWay ? edges : edges.flatMap((e) => [e, info.roads.reverse[e]]);
-    const roads = [...new Set(both)].filter((e) => e >= 0);
+    applyChanges([...new Set(both)].filter((e) => e >= 0).map((edge) => ({ edge, effect })));
+  }
+
+  function applyChanges(roads: RoadChange[]) {
+    const { scenario, status } = state;
+    if (!scenario || !roads.length) return;
     if (scenario.changes.length + roads.length > MAX_CHANGES) {
       return set({ notice: `A run can hold up to ${MAX_CHANGES} road changes. Undo some first.` });
     }
     if (status === "finished") {
-      const iterations = scenario.settings.iterations + EXTRA_LAPS;
-      if (iterations > 500) return set({ notice: "This run has no laps left. Restart it to change roads." });
-      client.setLaps(iterations);
-      set({
-        scenario: { ...scenario, settings: { ...scenario.settings, iterations } },
-        status: "running",
-        comparison: null,
-      });
+      if (scenario.settings.iterations + EXTRA_LAPS > 500) return set({ notice: NO_LAPS });
+      extend();
     }
     set({ notice: null, verdict: null });
     roadsChangedAt = performance.now();
-    client.applyChanges(roads.map((edge) => ({ edge, effect })));
+    client.applyChanges(roads);
     if (status === "finished") client.resume();
   }
 
@@ -287,14 +330,8 @@ export function createApp(client: EngineClient, options: Options) {
       set({ status: "paused" });
       client.stepOnce();
     },
-    async movePoint(index: number, point: LonLat) {
-      const node = await snap(point);
-      if (node !== null) place(index, node);
-    },
-    async addStop(point: LonLat) {
-      const node = await snap(point);
-      if (node !== null) addStopAt(node);
-    },
+    movePoint: (index: number, point: LonLat) => edit(point, (node) => place(index, node)),
+    addStop: (point: LonLat) => edit(point, addStopAt),
     placeAt: place,
     addStopAt,
     removeStop(index: number) {
@@ -311,8 +348,13 @@ export function createApp(client: EngineClient, options: Options) {
     changeRoads,
     /** Closes or slows a road, or puts it back if it is already that way. */
     toggleRoad(edge: number, effect: Effect) {
-      const now = roadStates(state.scenario!.changes, state.history.length).get(edge);
-      changeRoads([edge], JSON.stringify(now) === JSON.stringify(effect) ? "cleared" : effect);
+      const now = roadStates(state.scenario!.changes, state.history.length);
+      const has = (road: number) => JSON.stringify(now.get(road)) === JSON.stringify(effect);
+      const back = state.info!.roads.reverse[edge];
+      if (!state.oneWay || back < 0) return changeRoads([edge], has(edge) ? "cleared" : effect);
+      // Choosing it again moves on: this direction, the other one, then neither.
+      if (has(edge)) applyChanges([{ edge, effect: "cleared" }, ...(has(back) ? [] : [{ edge: back, effect }])]);
+      else applyChanges([has(back) ? { edge: back, effect: "cleared" } : { edge, effect }]);
     },
     /** Closes a road halfway along the ants' best route. */
     blockBest() {
@@ -335,7 +377,13 @@ export function createApp(client: EngineClient, options: Options) {
     verify() {
       const { scenario, ants, run } = state;
       if (!scenario) return;
-      void verify(scenario, ants?.costS ?? null, (verdict) => state.run === run && set({ verdict }));
+      // A reply about an earlier version of this run says nothing about the one on screen.
+      const same = () => state.run === run && state.scenario === scenario;
+      void verify(scenario, ants?.costS ?? null, (verdict) => same() && set({ verdict }));
+    },
+    retry() {
+      if (client.broken()) location.reload();
+      else again();
     },
     setSpeed(speed: number) {
       set({ speed });

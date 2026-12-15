@@ -96,6 +96,9 @@ test("apply changes settings and undo restores them", async () => {
   expect(screen.getByText(/in this test/i).textContent).toContain("6 min 12 s");
   await user.click(screen.getByRole("button", { name: "Apply settings" }));
   expect(app.get().scenario!.settings).toEqual(tuned);
+  // Looking at another tab must not lose the way back.
+  await user.click(screen.getByRole("tab", { name: "Progress" }));
+  await user.click(screen.getByRole("tab", { name: "Copilot" }));
   await user.click(screen.getByRole("button", { name: "Undo" }));
   expect(app.get().scenario!.settings).toEqual(before);
   // Once the trip itself changes, the test no longer describes it.

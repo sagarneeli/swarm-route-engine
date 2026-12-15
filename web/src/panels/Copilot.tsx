@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCopilot, type Copilot as Store, type Proposal } from "../state/copilot";
 import { useApp, type App } from "../state/store";
 import { duration } from "../state/summary";
-import type { Scenario, Settings } from "../types";
+import type { Scenario } from "../types";
 
 const EXAMPLES = [
   "How close is this to the best?",
@@ -117,7 +117,7 @@ export function Copilot({ app, copilot }: { app: App; copilot: Store }) {
           )}
         </section>
       )}
-      {proposal && status === "done" && <Suggestion app={app} proposal={proposal} current={current} />}
+      {proposal && status === "done" && <Suggestion app={app} copilot={copilot} proposal={proposal} current={current} />}
       {state.facts.length > 0 && (
         <details>
           <summary>Facts from the runs, {state.facts.length}</summary>
@@ -151,9 +151,16 @@ function Cited({ text, ready, onOpen }: { text: string; ready: boolean; onOpen: 
   );
 }
 
-function Suggestion({ app, proposal, current }: { app: App; proposal: Proposal; current: boolean }) {
+interface SuggestionProps {
+  app: App;
+  copilot: Store;
+  proposal: Proposal;
+  current: boolean;
+}
+
+function Suggestion({ app, copilot, proposal, current }: SuggestionProps) {
   const { settings } = useApp(app).scenario!;
-  const [before, setBefore] = useState<Settings | null>(null);
+  const { before } = useCopilot(copilot);
   const tuned = Object.fromEntries(TUNED.map((k) => [k, proposal.settings[k]]));
   const applied = TUNED.every((k) => settings[k] === proposal.settings[k]);
   return (
@@ -171,7 +178,7 @@ function Suggestion({ app, proposal, current }: { app: App; proposal: Proposal; 
           <button
             disabled={!current || applied}
             onClick={() => {
-              setBefore(settings);
+              copilot.remember(settings);
               app.setSettings(tuned);
             }}
           >

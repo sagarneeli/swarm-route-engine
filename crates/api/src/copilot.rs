@@ -8,7 +8,9 @@ use axum::extract::{ConnectInfo, State};
 use axum::http::{Extensions, HeaderMap};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::Json;
-use engine::{run, AcoSettings, Algorithm, AlgorithmResult, Change, Mode, RunReport, Scenario};
+use engine::{
+    run, AcoSettings, Algorithm, AlgorithmResult, Change, IterationStats, Mode, RunReport, Scenario,
+};
 use futures_util::{pin_mut, Stream, StreamExt};
 use serde::Deserialize;
 use serde_json::json;
@@ -297,12 +299,15 @@ impl Facts {
                 format!("Ants found a {trip} of {c:.1} seconds, {gap:.1}% slower than the {title}")
             }
         }));
-        let close = ants.history.iter().find(|h| h.best_s.is_some_and(|c| c <= best * 1.05));
+        let changed = s.changes.iter().map(|c| c.iteration).max().unwrap_or(0);
+        let close = close_after(&ants.history, changed, best);
         let total = s.settings.iterations;
         ids.push(self.add(match close {
-            Some(h) => format!(
-                "Ants first came within 5% of the {title} {trip} at iteration {} of {total}",
-                h.iteration
+            Some(at) if changed > 1 => format!(
+                "After the last road change, at iteration {changed}, ants first came within 5% of the {title} {trip} at iteration {at} of {total}"
+            ),
+            Some(at) => format!(
+                "Ants first came within 5% of the {title} {trip} at iteration {at} of {total}"
             ),
             None => format!("Ants never came within 5% of the {title} in {total} iterations"),
         }));
@@ -319,6 +324,14 @@ impl Facts {
         }
         ids
     }
+}
+
+/// The first lap, no earlier than `from`, whose best trip was within 5% of `best`.
+/// Laps before a road change drove on different roads, so they say nothing about this one.
+fn close_after(history: &[IterationStats], from: u32, best: f64) -> Option<u32> {
+    let close =
+        |h: &&IterationStats| h.iteration >= from && h.best_s.is_some_and(|c| c <= best * 1.05);
+    history.iter().find(close).map(|h| h.iteration)
 }
 
 /// Yields checked sentences, or the reason the model's answer cannot be used.
@@ -361,20 +374,38 @@ fn computed(facts: &[Fact], better: Option<&[String]>) -> Vec<String> {
     let cite = |f: &Fact| format!("{} [{}].", f.text.trim_end_matches('.'), f.id);
     let trial = |f: &&Fact| f.text.starts_with("In a shorter test");
     let mut out: Vec<String> = facts.iter().filter(|f| !trial(f)).map(cite).collect();
-    match better {
-        Some(ids) => out.extend(facts.iter().filter(|f| ids.contains(&f.id)).map(cite)),
-        None if facts.iter().any(|f| trial(&f)) => {
-            let ids: String = facts.iter().filter(trial).map(|f| format!("[{}]", f.id)).collect();
-            out.push(format!("No other settings tested beat the result of your full run {ids}."));
-        }
-        None => {}
+    if let Some(ids) = better {
+        out.extend(facts.iter().filter(|f| ids.contains(&f.id)).map(cite));
     }
     out
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{full_run_wins, worth_proposing};
+    use super::{close_after, computed, full_run_wins, worth_proposing, Facts, IterationStats};
+
+    #[test]
+    fn getting_close_before_the_last_road_change_does_not_count() {
+        let lap = |iteration, cost| IterationStats {
+            iteration,
+            best_s: Some(cost),
+            iteration_best_s: None,
+            arrived: 1,
+        };
+        let history = [lap(2, 400.0), lap(31, 600.0), lap(40, 510.0)];
+        assert_eq!(close_after(&history, 31, 500.0), Some(40));
+        assert_eq!(close_after(&history, 0, 500.0), Some(2));
+        assert_eq!(close_after(&history, 41, 500.0), None);
+    }
+
+    #[test]
+    fn the_computed_summary_only_repeats_facts() {
+        let mut facts = Facts::default();
+        facts.add("Ants found a route of 381.2 seconds".into());
+        facts
+            .add("In a shorter test of 24 iterations with beta 2, ants found 371.4 seconds".into());
+        assert_eq!(computed(&facts.0, None), ["Ants found a route of 381.2 seconds [f1]."]);
+    }
 
     #[test]
     fn proposals_must_beat_the_full_run_too() {

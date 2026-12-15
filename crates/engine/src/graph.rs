@@ -285,19 +285,43 @@ impl Graph {
         self.distance_m(a, b) / self.max_speed_mps
     }
 
-    /// The closest node within `max_m` meters.
-    // ponytail: linear scan over ~10k nodes per click, add a grid if it ever runs per frame
+    /// The nearer end of the closest road within `max_m` meters.
+    // ponytail: linear scan over every road per click, add a grid if it ever runs per frame
     pub fn nearest(&self, lon: f64, lat: f64, max_m: f64) -> Option<NodeId> {
-        (0..self.nodes.len() as NodeId)
-            .map(|n| (haversine_m(self.position(n), [lon, lat]), n))
+        let meters = EARTH_RADIUS_M.to_radians();
+        let squeeze = libm::cos(lat.to_radians());
+        // The area is small, so a flat map around the click is accurate enough.
+        let flat = |[x, y]: [f64; 2]| [(x - lon) * meters * squeeze, (y - lat) * meters];
+        let (_, road) = (0..self.edge_count() as EdgeId)
+            .map(|e| {
+                let mut a = flat(self.position(self.tail(e)));
+                let shape = self.shape(e).iter().map(|&[x, y]| [x.into(), y.into()]);
+                let mut closest = f64::INFINITY;
+                for b in shape.chain([self.position(self.head(e))]).map(flat) {
+                    closest = closest.min(from_origin(a, b));
+                    a = b;
+                }
+                (closest, e)
+            })
             .filter(|(d, _)| *d <= max_m)
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|(_, n)| n)
+            .min_by(|a, b| a.0.total_cmp(&b.0))?;
+        let away = |n| haversine_m(self.position(n), [lon, lat]);
+        let (tail, head) = (self.tail(road), self.head(road));
+        Some(if away(tail) <= away(head) { tail } else { head })
     }
 
     fn distance_m(&self, a: NodeId, b: NodeId) -> f64 {
         haversine_m(self.position(a), self.position(b))
     }
+}
+
+/// Distance from [0, 0] to the line between two points.
+fn from_origin(a: [f64; 2], b: [f64; 2]) -> f64 {
+    let d = [b[0] - a[0], b[1] - a[1]];
+    let length = d[0] * d[0] + d[1] * d[1];
+    let along = if length > 0.0 { -(a[0] * d[0] + a[1] * d[1]) / length } else { 0.0 };
+    let t = along.clamp(0.0, 1.0);
+    libm::hypot(a[0] + t * d[0], a[1] + t * d[1])
 }
 
 /// Uses `libm` so browser and server agree to the last bit.

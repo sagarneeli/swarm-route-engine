@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, Moon, Sun, X } from "lucide-react";
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { EngineClient } from "./engine/client";
 import { CityPicker } from "./panels/CityPicker";
 import { Controls } from "./panels/Controls";
@@ -11,6 +11,23 @@ import { useApp, type App as AppStore } from "./state/store";
 
 // Most of the code is the map, so the rest of the page does not wait for it.
 const MapView = lazy(() => import("./map/MapView").then((m) => ({ default: m.MapView })));
+
+/** The ants and results do not need the map, so they stay if it fails. */
+class MapBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <section className="map" aria-label="Map">
+        <p className="no-map">
+          The map could not be loaded. The ants still run, and the results are listed beside this message. Reload the
+          page to try again.
+        </p>
+      </section>
+    );
+  }
+}
 
 // The same width at which theme.css moves the results below the map.
 const small = window.matchMedia("(max-width: 56rem)");
@@ -46,16 +63,22 @@ export function App({ app, client }: { app: AppStore; client: EngineClient }) {
         </button>
       </header>
       <main>
-        <Suspense fallback={<div className="map" aria-busy="true" />}>
-          <MapView app={app} client={client} />
-        </Suspense>
+        <MapBoundary>
+          <Suspense fallback={<div className="map" aria-busy="true" />}>
+            <MapView app={app} client={client} />
+          </Suspense>
+        </MapBoundary>
         {app.options.perf && <Perf ants={Math.min(app.options.antLimit, state.scenario?.settings.ants ?? 0)} />}
         {state.notice && (
           <div className="notice" role="alert">
             <p>{state.notice}</p>
-            <button className="icon" aria-label="Dismiss" onClick={app.dismiss}>
-              <X />
-            </button>
+            {state.failed && <button onClick={app.retry}>Try again</button>}
+            {/* Without any city there is nothing to go back to. */}
+            {(state.info || !state.failed) && (
+              <button className="icon" aria-label="Dismiss" onClick={app.dismiss}>
+                <X />
+              </button>
+            )}
           </div>
         )}
       </main>

@@ -254,3 +254,30 @@ fn ant_paths_follow_roads_in_both_modes() {
         }
     }
 }
+
+#[test]
+fn delivery_ants_avoid_a_road_that_just_closed() {
+    let g = boston();
+    let mut live = AntRun::new(&g, &deliveries(&g, 6), true).unwrap();
+    live.step(&g).unwrap();
+    let path = live.ant_paths(&g, 1).remove(0);
+    let closed = path[path.len() / 2];
+    live.change(&g, closed, Effect::Blocked).unwrap();
+    live.step(&g).unwrap();
+    assert!(live.ant_paths(&g, 20).iter().all(|p| !p.contains(&closed)));
+    assert_eq!(live.pheromone_by_road(&g)[closed as usize], 0.0);
+}
+
+#[test]
+fn delivery_ants_drive_home_when_asked() {
+    let g = boston();
+    let mut s = deliveries(&g, 6);
+    for home in [true, false] {
+        let Mode::Deliveries { return_to_start, .. } = &mut s.mode else { unreachable!() };
+        *return_to_start = home;
+        let mut live = AntRun::new(&g, &s, true).unwrap();
+        live.step(&g).unwrap();
+        let path = live.ant_paths(&g, 1).remove(0);
+        assert_eq!(g.head(*path.last().unwrap()) == 50, home);
+    }
+}
