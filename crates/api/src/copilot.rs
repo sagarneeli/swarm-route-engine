@@ -136,6 +136,10 @@ fn answer(
                     _ => {}
                 }
             }
+            let iterations = scenario.settings.iterations;
+            if let Some(said) = best.as_ref().and_then(|b| full_run_wins(full, b.0, iterations)) {
+                facts.add(said);
+            }
             if let (Some((before, a)), Some((after, settings, b))) = (baseline, best) {
                 if worth_proposing(full, before, after) {
                     // Only the three tuned values change; the visitor keeps their run length.
@@ -232,6 +236,14 @@ fn grid(base: &AcoSettings) -> impl Iterator<Item = AcoSettings> {
 /// New settings must win the like-for-like short test and also beat the full run.
 fn worth_proposing(full: Option<f64>, before: f64, after: f64) -> bool {
     after < before - 1e-6 && full.is_none_or(|f| after < f - 1e-6)
+}
+
+/// Short tests alone can suggest a change the visitor does not need.
+fn full_run_wins(full: Option<f64>, best_test: f64, iterations: u16) -> Option<String> {
+    let full = full.filter(|f| best_test >= f - 1e-6)?;
+    Some(format!(
+        "None of the tested settings beat the full run of {iterations} iterations with your settings, which took {full:.1} seconds"
+    ))
 }
 
 fn describe(s: &AcoSettings) -> String {
@@ -357,7 +369,7 @@ fn computed(facts: &[Fact], better: Option<&[String]>) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::worth_proposing;
+    use super::{full_run_wins, worth_proposing};
 
     #[test]
     fn proposals_must_beat_the_full_run_too() {
@@ -365,5 +377,17 @@ mod tests {
         assert!(!worth_proposing(Some(2933.9), 3019.6, 2933.9), "already the best result");
         assert!(!worth_proposing(Some(381.2), 371.4, 371.4));
         assert!(worth_proposing(None, 383.6, 371.4), "the full run found nothing");
+    }
+
+    #[test]
+    fn says_so_when_no_tested_setting_beats_the_full_run() {
+        let said = full_run_wins(Some(591.7), 606.7, 60).unwrap();
+        assert_eq!(
+            said,
+            "None of the tested settings beat the full run of 60 iterations with your settings, which took 591.7 seconds"
+        );
+        assert!(full_run_wins(Some(591.7), 591.7, 60).is_some());
+        assert!(full_run_wins(Some(591.7), 580.0, 60).is_none());
+        assert!(full_run_wins(None, 606.7, 60).is_none());
     }
 }

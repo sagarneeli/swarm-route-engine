@@ -1,15 +1,18 @@
 import { useRef, useState, type KeyboardEvent } from "react";
+import { createCopilot } from "../state/copilot";
 import { useApp, type App } from "../state/store";
+import { Copilot } from "./Copilot";
 import { Edit } from "./Edit";
 import { Progress } from "./Progress";
 import { Results } from "./Results";
 
-const TABS = ["Progress", "Edit"] as const;
+const TABS = ["Progress", "Edit", "Copilot"] as const;
 
 /** The comparison stays in view. Everything else shares the space below it. */
-export function Panel({ app }: { app: App }) {
+export function Panel({ app, fetcher }: { app: App; fetcher?: typeof fetch }) {
   const state = useApp(app);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Progress");
+  const [copilot] = useState(() => createCopilot(app, fetcher));
   const list = useRef<HTMLDivElement>(null);
   if (!state.scenario) return <div className="skeleton" aria-hidden="true" />;
 
@@ -40,7 +43,9 @@ export function Panel({ app }: { app: App }) {
           ))}
         </div>
         <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
-          {tab === "Progress" ? <Progress app={app} /> : <Edit app={app} />}
+          {tab === "Progress" && <Progress app={app} />}
+          {tab === "Edit" && <Edit app={app} />}
+          {tab === "Copilot" && <Copilot app={app} copilot={copilot} />}
         </div>
       </div>
     </>

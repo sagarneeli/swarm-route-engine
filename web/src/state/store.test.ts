@@ -113,10 +113,10 @@ test("blocking a road after the last lap adds laps", async () => {
   app.toggleRun();
   await until(() => expect(app.get().status).toBe("finished"));
   app.blockBest();
+  expect(app.get().status).toBe("running");
   await until(() => expect(app.get().scenario!.changes.length).toBeGreaterThan(0));
   expect(app.get().scenario!.settings.iterations).toBe(32);
   expect(app.get().scenario!.changes[0].iteration).toBe(3);
-  expect(app.get().status).toBe("running");
 });
 
 test("stops can be added and removed, between 2 and 25", async () => {
