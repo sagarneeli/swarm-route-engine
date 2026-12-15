@@ -4,6 +4,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use engine::{haversine_m, EdgeParts, GraphParts};
 
+/// Whether a point lies in an outline, by counting the sides a ray crosses.
+pub fn inside(outline: &[[f64; 2]], [x, y]: [f64; 2]) -> bool {
+    let sides = outline.iter().zip(outline.iter().cycle().skip(1));
+    let crossed = sides.filter(|([x1, y1], [x2, y2])| {
+        (*y1 > y) != (*y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1
+    });
+    crossed.count() % 2 == 1
+}
+
 /// OpenStreetMap data already limited to one city's box.
 #[derive(Default)]
 pub struct RawMap {

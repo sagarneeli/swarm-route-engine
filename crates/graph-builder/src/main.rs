@@ -5,7 +5,7 @@ use std::error::Error;
 use std::path::{Path, PathBuf};
 
 use engine::Graph;
-use graph_builder::{build, RawMap, Way};
+use graph_builder::{build, inside, RawMap, Way};
 use osmpbf::{BlobDecode, BlobReader, Element};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -17,6 +17,8 @@ struct City {
     /// West, south, east, north.
     bbox: [f64; 4],
     center: [f64; 2],
+    /// Cuts the box down further where a rectangle would include a neighbor.
+    outline: Option<Vec<[f64; 2]>>,
 }
 
 #[derive(Serialize)]
@@ -46,7 +48,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         serde_json::from_slice(&std::fs::read(arg("--cities").unwrap_or("data/cities.json"))?)?;
     let city = cities.iter().find(|c| c.id == id).ok_or_else(|| format!("unknown city {id}"))?;
 
-    let (map, extract_date) = read(pbf, city.bbox)?;
+    let (map, extract_date) = read(pbf, city)?;
     let graph = Graph::from_parts(build(&map))?;
     let bytes = graph.to_bytes();
     let manifest = Manifest {
@@ -68,14 +70,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 /// Reads one pass. Geofabrik files list every node before the first way.
-fn read(
-    path: &Path,
-    [west, south, east, north]: [f64; 4],
-) -> Result<(RawMap, String), Box<dyn Error>> {
+fn read(path: &Path, city: &City) -> Result<(RawMap, String), Box<dyn Error>> {
+    let [west, south, east, north] = city.bbox;
     let mut map = RawMap::default();
     let mut date = None;
     let add_node = |map: &mut RawMap, id, lon: f64, lat: f64| {
-        if (west..=east).contains(&lon) && (south..=north).contains(&lat) {
+        if (west..=east).contains(&lon)
+            && (south..=north).contains(&lat)
+            && city.outline.as_ref().is_none_or(|o| inside(o, [lon, lat]))
+        {
             map.nodes.insert(id, [lon, lat]);
         }
     };
