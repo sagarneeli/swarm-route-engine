@@ -1,6 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::{EdgeId, EngineError, Graph};
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Effect {
     Blocked,
     Slowed(f64),
@@ -8,7 +11,8 @@ pub enum Effect {
 }
 
 /// A road change and the iteration at which it takes effect.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Change {
     pub iteration: u32,
     pub edge: EdgeId,

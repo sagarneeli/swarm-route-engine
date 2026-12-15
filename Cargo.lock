@@ -124,6 +124,9 @@ name = "engine"
 version = "0.1.0"
 dependencies = [
  "libm",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
