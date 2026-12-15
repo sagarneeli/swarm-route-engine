@@ -9,20 +9,14 @@ fn map(ways: &[TestWay]) -> RawMap {
     let nodes = (1..=8)
         .map(|id| {
             let (col, row) = ((id - 1) % 4, (id - 1) / 4);
-            (
-                id,
-                [-71.0 + col as f64 * 0.0012, 42.0 + row as f64 * 0.0009],
-            )
+            (id, [-71.0 + col as f64 * 0.0012, 42.0 + row as f64 * 0.0009])
         })
         .collect();
     let ways = ways
         .iter()
         .map(|(refs, tags)| Way {
             nodes: refs.to_vec(),
-            tags: tags
-                .iter()
-                .map(|(k, v)| (k.to_string(), v.to_string()))
-                .collect(),
+            tags: tags.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         })
         .collect();
     RawMap { nodes, ways }
@@ -35,9 +29,7 @@ fn graph(ways: &[TestWay]) -> Graph {
 }
 
 fn edges(g: &Graph) -> Vec<(NodeId, EdgeId)> {
-    (0..g.node_count() as NodeId)
-        .flat_map(|n| g.out_edges(n).map(move |e| (n, e)))
-        .collect()
+    (0..g.node_count() as NodeId).flat_map(|n| g.out_edges(n).map(move |e| (n, e))).collect()
 }
 
 #[test]
@@ -62,17 +54,11 @@ fn one_way_has_no_reverse() {
 #[test]
 fn roundabout_is_one_way() {
     let g = graph(&[
-        (
-            &[1, 2, 6, 5, 1],
-            &[ROAD, ("junction", "roundabout"), ("name", "R")],
-        ),
+        (&[1, 2, 6, 5, 1], &[ROAD, ("junction", "roundabout"), ("name", "R")]),
         (&[2, 3], &[ROAD, ("name", "A")]),
         (&[6, 7], &[ROAD, ("name", "B")]),
     ]);
-    let round = edges(&g)
-        .into_iter()
-        .filter(|&(_, e)| g.street(e) == Some("R"))
-        .count();
+    let round = edges(&g).into_iter().filter(|&(_, e)| g.street(e) == Some("R")).count();
     assert_eq!(round, 2, "one road each way round between the two exits");
 }
 
@@ -96,22 +82,15 @@ fn shape_points_merge() {
     for (_, e) in edges(&g) {
         assert_eq!(g.shape(e).len(), 4);
         // Three segments of about 99.2 m at 10 m/s.
-        assert!(
-            (g.base_time_s(e) - 29.75).abs() < 0.1,
-            "{}",
-            g.base_time_s(e)
-        );
+        assert!((g.base_time_s(e) - 29.75).abs() < 0.1, "{}", g.base_time_s(e));
     }
 }
 
 #[test]
 fn merges_same_street_split_across_ways() {
     let split = |second| {
-        graph(&[
-            (&[1, 2], &[ROAD, ("name", "A")]),
-            (&[2, 3], &[ROAD, ("name", second)]),
-        ])
-        .node_count()
+        graph(&[(&[1, 2], &[ROAD, ("name", "A")]), (&[2, 3], &[ROAD, ("name", second)])])
+            .node_count()
     };
     assert_eq!(split("A"), 2);
     assert_eq!(split("B"), 3, "a name change keeps the junction");
@@ -126,9 +105,7 @@ fn keeps_largest_strongly_connected_part() {
         (&[5, 6], &[ROAD, ("name", "Island")]),
     ]);
     assert_eq!((g.node_count(), g.edge_count()), (3, 4));
-    assert!(edges(&g)
-        .iter()
-        .all(|&(_, e)| matches!(g.street(e), Some("A" | "B"))));
+    assert!(edges(&g).iter().all(|&(_, e)| matches!(g.street(e), Some("A" | "B"))));
 }
 
 #[test]

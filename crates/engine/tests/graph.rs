@@ -4,13 +4,7 @@ use engine::{Change, CostView, EdgeParts, Effect, EngineError, Graph, GraphParts
 const M100: f64 = 0.0009;
 
 fn edge(tail: u32, head: u32, time_s: f64, street: Option<&str>, shape: &[[f32; 2]]) -> EdgeParts {
-    EdgeParts {
-        tail,
-        head,
-        time_s,
-        street: street.map(str::to_owned),
-        shape: shape.to_vec(),
-    }
+    EdgeParts { tail, head, time_s, street: street.map(str::to_owned), shape: shape.to_vec() }
 }
 
 /// 0 <-> 1 -> 2 -> 0, listed out of tail order on purpose.
@@ -72,10 +66,7 @@ fn reverse_pairs_only_two_way_roads() {
 fn corrupt_bytes_return_error() {
     let good = graph().to_bytes();
     for len in 0..good.len() {
-        assert!(
-            Graph::from_bytes(&good[..len]).is_err(),
-            "truncated at {len}"
-        );
+        assert!(Graph::from_bytes(&good[..len]).is_err(), "truncated at {len}");
     }
     let mut longer = good.clone();
     longer.push(0);
@@ -131,20 +122,11 @@ fn changes_apply_and_clear() {
     let mut c = CostView::new(&g);
     let e = find(&g, 0, 1);
     let mut set = |effect| {
-        c.apply(&Change {
-            iteration: 0,
-            edge: e,
-            effect,
-        })
-        .unwrap();
+        c.apply(&Change { iteration: 0, edge: e, effect }).unwrap();
         c.cost(e)
     };
     assert_eq!(set(Effect::Slowed(2.0)), Some(20.0));
-    assert_eq!(
-        set(Effect::Slowed(3.0)),
-        Some(30.0),
-        "slowdowns replace, not stack"
-    );
+    assert_eq!(set(Effect::Slowed(3.0)), Some(30.0), "slowdowns replace, not stack");
     assert_eq!(set(Effect::Blocked), None);
     assert_eq!(set(Effect::Cleared), Some(10.0));
 }
@@ -154,26 +136,12 @@ fn invalid_changes_rejected() {
     let g = graph();
     let mut c = CostView::new(&g);
     for ok in [1.5, 2.0, 3.0, 5.0] {
-        assert!(c
-            .apply(&Change {
-                iteration: 0,
-                edge: 0,
-                effect: Effect::Slowed(ok)
-            })
-            .is_ok());
+        assert!(c.apply(&Change { iteration: 0, edge: 0, effect: Effect::Slowed(ok) }).is_ok());
     }
     for bad in [0.5, 1.0, 4.0, -2.0, f64::NAN, f64::INFINITY] {
-        let change = Change {
-            iteration: 0,
-            edge: 0,
-            effect: Effect::Slowed(bad),
-        };
+        let change = Change { iteration: 0, edge: 0, effect: Effect::Slowed(bad) };
         assert_eq!(c.apply(&change), Err(EngineError::InvalidSlowdown), "{bad}");
     }
-    let change = Change {
-        iteration: 0,
-        edge: 4,
-        effect: Effect::Blocked,
-    };
+    let change = Change { iteration: 0, edge: 4, effect: Effect::Blocked };
     assert_eq!(c.apply(&change), Err(EngineError::UnknownEdge(4)));
 }
