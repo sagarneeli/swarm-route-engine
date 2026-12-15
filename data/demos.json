@@ -3,7 +3,7 @@
   "route": {
    "mode": {
     "type": "route",
-    "from": 4474,
+    "from": 4475,
     "to": 3496
    },
    "changes": []
@@ -17,7 +17,7 @@
    "changes": [
     {
      "iteration": 31,
-     "edge": 10849,
+     "edge": 10850,
      "effect": "blocked"
     },
     {
@@ -30,18 +30,18 @@
   "deliveries": {
    "mode": {
     "type": "deliveries",
-    "start": 3426,
+    "start": 183,
     "stops": [
-     429,
-     3042,
-     6200,
-     4036,
-     3486,
-     5065,
-     4611,
+     6201,
+     4037,
+     3487,
+     5066,
+     4612,
      1042,
-     6289,
-     3991
+     6290,
+     3991,
+     3427,
+     2633
     ],
     "returnToStart": true
    },
@@ -96,21 +96,21 @@
   "route": {
    "mode": {
     "type": "route",
-    "from": 2085,
-    "to": 3247
+    "from": 9193,
+    "to": 3926
    },
    "changes": []
   },
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 680,
-    "to": 9677
+    "from": 821,
+    "to": 8781
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 512,
+     "edge": 22713,
      "effect": "blocked"
     }
    ]
@@ -118,18 +118,18 @@
   "deliveries": {
    "mode": {
     "type": "deliveries",
-    "start": 5358,
+    "start": 3733,
     "stops": [
+     3799,
+     4110,
      766,
-     6477,
-     7050,
-     2235,
-     1270,
-     4267,
-     8181,
-     3101,
-     3732,
-     120
+     6480,
+     7053,
+     2236,
+     1271,
+     4269,
+     8184,
+     3102
     ],
     "returnToStart": true
    },
@@ -140,21 +140,26 @@
   "route": {
    "mode": {
     "type": "route",
-    "from": 7476,
-    "to": 1766
+    "from": 6517,
+    "to": 5092
    },
    "changes": []
   },
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 6693,
-    "to": 1652
+    "from": 6666,
+    "to": 1646
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 19229,
+     "edge": 16513,
+     "effect": "blocked"
+    },
+    {
+     "iteration": 31,
+     "edge": 19657,
      "effect": "blocked"
     }
    ]
@@ -162,18 +167,18 @@
   "deliveries": {
    "mode": {
     "type": "deliveries",
-    "start": 1177,
+    "start": 590,
     "stops": [
-     3634,
-     4448,
-     6465,
-     283,
+     267,
+     6215,
      3518,
-     3806,
-     709,
-     6000,
-     6531,
-     2070
+     8179,
+     5672,
+     7171,
+     2018,
+     5288,
+     1434,
+     6739
     ],
     "returnToStart": true
    },
@@ -184,21 +189,21 @@
   "route": {
    "mode": {
     "type": "route",
-    "from": 1878,
-    "to": 5216
+    "from": 1731,
+    "to": 4493
    },
    "changes": []
   },
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 2072,
-    "to": 8549
+    "from": 2065,
+    "to": 8517
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 9529,
+     "edge": 9409,
      "effect": "blocked"
     }
    ]
@@ -206,18 +211,18 @@
   "deliveries": {
    "mode": {
     "type": "deliveries",
-    "start": 3533,
+    "start": 4994,
     "stops": [
-     5100,
-     7410,
-     6746,
-     1525,
-     9200,
-     5838,
-     5012,
-     3851,
-     268,
-     6241
+     626,
+     4434,
+     9035,
+     5883,
+     5081,
+     7382,
+     6721,
+     1519,
+     9166,
+     5816
     ],
     "returnToStart": true
    },
