@@ -5,9 +5,12 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+async-stream = "0.3.6"
 axum = "0.8.9"
 engine = { path = "../engine" }
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 prometheus = { version = "0.14.0", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "http2"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
@@ -17,4 +20,6 @@ tracing-subscriber = { version = "0.3.24", features = ["json", "env-filter"] }
 
 [dev-dependencies]
 http-body-util = "0.1.5"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream"] }
+testcontainers = "0.29.2"
 tower = { version = "0.5.3", features = ["util"] }

@@ -2,7 +2,7 @@ use std::io::{Read, Write};
 use std::net::{Ipv6Addr, SocketAddr, TcpStream};
 use std::time::Duration;
 
-use api::{app, Config};
+use api::{app, Config, ModelConfig};
 use tokio::signal::unix::{signal, SignalKind};
 use tracing_subscriber::EnvFilter;
 
@@ -19,6 +19,12 @@ fn main() -> Result<(), Failure> {
     }
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     tracing_subscriber::fmt().json().with_env_filter(filter).init();
+    let key = setting("OPENROUTER_API_KEY", "");
+    let model = (!key.is_empty()).then(|| ModelConfig {
+        url: setting("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
+        key,
+        model: setting("OPENROUTER_MODEL", "openrouter/free"),
+    });
     let config = Config {
         graphs_dir: setting("GRAPHS_DIR", "data/graphs").into(),
         allowed_origins: setting("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000")
@@ -27,6 +33,8 @@ fn main() -> Result<(), Failure> {
             .collect(),
         solve_workers: setting("SOLVE_WORKERS", "2").parse()?,
         solve_limit: Duration::from_secs(2),
+        model,
+        daily_answers: setting("COPILOT_DAILY_LIMIT", "40").parse()?,
     };
     serve(port, config)
 }
@@ -44,7 +52,9 @@ async fn serve(port: u16, config: Config) -> Result<(), Failure> {
             _ = tokio::signal::ctrl_c() => {}
         }
     };
-    axum::serve(listener, app).with_graceful_shutdown(stop).await?;
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
+        .with_graceful_shutdown(stop)
+        .await?;
     Ok(())
 }
 

@@ -1,8 +1,11 @@
 //! HTTP API for the Swarm Route Engine.
 
+mod citations;
+mod copilot;
 mod error;
 mod limits;
 mod metrics;
+mod openrouter;
 mod solve;
 mod state;
 
@@ -15,7 +18,7 @@ use axum::{middleware, Json, Router};
 use serde_json::{json, Value};
 use tower_http::cors::CorsLayer;
 
-pub use state::{Config, StartError};
+pub use state::{Config, ModelConfig, StartError};
 
 use error::ApiError;
 use state::AppState;
@@ -38,6 +41,7 @@ pub fn app(config: Config) -> Result<Router, StartError> {
         .route("/healthz", get(health))
         .route("/metrics", get(metrics::show))
         .route("/v1/solve", post(solve::solve))
+        .route("/v1/copilot", post(copilot::copilot))
         .fallback(|| async { ApiError::NotFound })
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         .layer(middleware::from_fn_with_state(state.clone(), metrics::record))

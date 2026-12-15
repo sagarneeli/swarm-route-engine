@@ -5,8 +5,9 @@ use std::time::Duration;
 
 use engine::Graph;
 
-use crate::limits::SolvePool;
+use crate::limits::{QuestionLimits, SolvePool};
 use crate::metrics::Metrics;
+use crate::openrouter::OpenRouter;
 
 pub struct Config {
     pub graphs_dir: PathBuf,
@@ -14,6 +15,16 @@ pub struct Config {
     /// How many solves may run at once.
     pub solve_workers: usize,
     pub solve_limit: Duration,
+    /// Without this, the copilot gives computed answers only.
+    pub model: Option<ModelConfig>,
+    /// Model answers allowed per day, across all visitors.
+    pub daily_answers: u32,
+}
+
+pub struct ModelConfig {
+    pub url: String,
+    pub key: String,
+    pub model: String,
 }
 
 #[derive(Debug)]
@@ -31,6 +42,8 @@ pub struct AppState {
     pub graphs: BTreeMap<String, Arc<Graph>>,
     pub pool: SolvePool,
     pub metrics: Metrics,
+    pub questions: QuestionLimits,
+    pub model: Option<OpenRouter>,
 }
 
 impl AppState {
@@ -56,6 +69,8 @@ impl AppState {
             graphs,
             pool: SolvePool::new(config.solve_workers, config.solve_limit),
             metrics: Metrics::new(),
+            questions: QuestionLimits::new(config.daily_answers),
+            model: config.model.map(|m| OpenRouter::new(m.url, m.key, m.model)),
         })
     }
 }
