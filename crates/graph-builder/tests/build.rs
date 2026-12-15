@@ -1,5 +1,5 @@
 use engine::{EdgeId, Graph, NodeId};
-use graph_builder::{build, RawMap, Way};
+use graph_builder::{build, inside, RawMap, Way};
 
 /// Node IDs and tags.
 type TestWay<'a> = (&'a [i64], &'a [(&'a str, &'a str)]);
@@ -135,4 +135,16 @@ fn same_input_gives_same_bytes() {
         (&[3, 7], &[ROAD, ("name", "C")]),
     ];
     assert_eq!(graph(ways).to_bytes(), graph(ways).to_bytes());
+}
+
+#[test]
+fn outline_decides_what_is_inside() {
+    // An L shape: the notch at the top right is outside.
+    let l = [[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]];
+    for point in [[0.5, 0.5], [1.5, 0.5], [0.5, 1.5]] {
+        assert!(inside(&l, point), "{point:?}");
+    }
+    for point in [[1.5, 1.5], [-0.5, 0.5], [2.5, 0.5], [0.5, 2.5]] {
+        assert!(!inside(&l, point), "{point:?}");
+    }
 }

@@ -6,7 +6,7 @@ use std::time::Instant;
 use engine::{run, AcoSettings, Algorithm, Graph, Mode, Scenario};
 use serde::Deserialize;
 
-const CITIES: [&str; 1] = ["boston"];
+const CITIES: [&str; 5] = ["boston", "manhattan", "san-francisco", "london", "bengaluru"];
 const SEEDS: u32 = 5;
 const MAX_MEDIAN_GAP: f64 = 0.10;
 
