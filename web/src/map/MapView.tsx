@@ -22,6 +22,8 @@ const below = { beforeId: FIRST_LABEL };
 const REACH = 16;
 const SLOWDOWNS: Slowdown[] = [1.5, 2, 3, 5];
 
+const ARROWS = "→↗↑↖←↙↓↘";
+
 const HINTS: Record<Exclude<Tool, "pan">, string> = {
   start: "Choose a street for the start.",
   finish: "Choose a street for the finish.",
@@ -29,6 +31,15 @@ const HINTS: Record<Exclude<Tool, "pan">, string> = {
   close: "Choose a road to close. Choose it again to reopen it.",
   slow: "Choose a road to slow.",
 };
+
+const ONE_WAY_HINT = "Choose a road. Choose it again to switch direction, then to clear it.";
+
+/** Points the way traffic moves along a road. */
+function arrow(shape: Float32Array) {
+  const [x, y] = [shape[shape.length - 2] - shape[0], shape[shape.length - 1] - shape[1]];
+  const turn = Math.atan2(y, x * Math.cos((shape[1] * Math.PI) / 180));
+  return ARROWS[(Math.round(turn / (Math.PI / 4)) + 8) % 8];
+}
 
 export function MapView({ app, client }: { app: App; client: EngineClient }) {
   const box = useRef<HTMLDivElement>(null);
@@ -85,7 +96,7 @@ export function MapView({ app, client }: { app: App; client: EngineClient }) {
       )}
       {tool !== "pan" && (
         <div className="hint">
-          <p>{HINTS[tool]}</p>
+          <p>{oneWay && (tool === "close" || tool === "slow") ? ONE_WAY_HINT : HINTS[tool]}</p>
           {tool === "slow" && (
             <label>
               Times slower
@@ -283,13 +294,18 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         // Two directions of one road share a label.
         data: changed.filter(([road]) => !changed.some(([r]) => r === roads.reverse[road] && r < road)).slice(0, 60),
         getPosition: ([road]) => middleOf(roadShape(roads, road)),
-        getText: ([, effect]) => (typeof effect === "object" ? `${effect.slowed}x` : "Closed"),
+        getText: ([road, effect]) => {
+          const text = typeof effect === "object" ? `${effect.slowed}x` : "Closed";
+          const back = roads.reverse[road];
+          const oneSided = back >= 0 && !changed.some(([r]) => r === back);
+          return oneSided ? `${text} ${arrow(roadShape(roads, road))}` : text;
+        },
         getSize: 12,
         getColor: PALETTES[theme].casing,
         background: true,
         getBackgroundColor: p.mark,
         backgroundPadding: [5, 2, 5, 2],
-        characterSet: "Closed.x1235",
+        characterSet: `Closed.x1235 ${ARROWS}`,
         fontFamily: "IBM Plex Sans",
         fontWeight: 600,
         updateTriggers: { getColor: theme, getBackgroundColor: theme },

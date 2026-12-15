@@ -218,7 +218,8 @@ impl AntRun {
         if changed {
             match &mut self.colony {
                 Colony::Route(colony) => colony.roads_changed(g, &self.costs, self.keep_pheromone),
-                Colony::Deliveries { colony, points, .. } => {
+                Colony::Deliveries { colony, points, legs, .. } => {
+                    legs.clear();
                     colony.roads_changed(travel_times(g, &self.costs, points), self.keep_pheromone)
                 }
             }
@@ -281,9 +282,13 @@ impl AntRun {
         self.fill_legs(g);
         match &self.colony {
             Colony::Route(colony) => colony.ant_paths().iter().take(limit).cloned().collect(),
-            Colony::Deliveries { colony, points, legs, .. } => {
-                let roads = |w: &[u8]| &legs[w[0] as usize * points.len() + w[1] as usize];
-                let path = |order: &Vec<u8>| order.windows(2).flat_map(roads).copied().collect();
+            Colony::Deliveries { colony, points, legs, return_to_start } => {
+                let roads = |(&a, b): (&u8, u8)| &legs[a as usize * points.len() + b as usize];
+                let home = return_to_start.then_some(0);
+                let path = |order: &Vec<u8>| {
+                    let next = order.iter().skip(1).copied().chain(home);
+                    order.iter().zip(next).flat_map(roads).copied().collect()
+                };
                 colony.orders().iter().take(limit).map(path).collect()
             }
         }

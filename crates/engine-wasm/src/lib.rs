@@ -2,7 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use engine::{run, Algorithm, AntRun, Change, EdgeId, Effect, Graph, Mode, NodeId, Scenario};
+use engine::{
+    run, Algorithm, AlgorithmResult, AntRun, Change, EdgeId, Effect, Graph, IterationStats, Mode,
+    NodeId, Scenario,
+};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
@@ -10,6 +13,13 @@ use wasm_bindgen::prelude::*;
 pub struct Engine {
     graph: Graph,
     live: Option<(Scenario, AntRun)>,
+    comparison: Option<Comparison>,
+}
+
+/// Trail kept against trail cleared, one lap of each at a time so the page stays responsive.
+struct Comparison {
+    scenario: Scenario,
+    runs: [(AntRun, Vec<IterationStats>); 2],
 }
 
 #[derive(Deserialize)]
@@ -58,7 +68,7 @@ fn to_json(value: &impl Serialize) -> Result<String, JsError> {
 impl Engine {
     #[wasm_bindgen(constructor)]
     pub fn new(graph: &[u8]) -> Result<Engine, JsError> {
-        Ok(Self { graph: Graph::from_bytes(graph)?, live: None })
+        Ok(Self { graph: Graph::from_bytes(graph)?, live: None, comparison: None })
     }
 
     pub fn hash(&self) -> String {
@@ -124,6 +134,36 @@ impl Engine {
         let [a, b] = baselines(&scenario.mode);
         let all = [a, b, Algorithm::AntsWarm, Algorithm::AntsCold];
         to_json(&run(&self.graph, &scenario, &all, &|| true)?)
+    }
+
+    #[wasm_bindgen(js_name = startComparison)]
+    pub fn start_comparison(&mut self, scenario: &str) -> Result<(), JsError> {
+        let scenario: Scenario = parse(scenario)?;
+        let ants = |keep| AntRun::new(&self.graph, &scenario, keep).map(|run| (run, Vec::new()));
+        let runs = [ants(true)?, ants(false)?];
+        self.comparison = Some(Comparison { scenario, runs });
+        Ok(())
+    }
+
+    /// Runs one more lap of each. Returns the same report as `run` once all laps are done.
+    #[wasm_bindgen(js_name = stepComparison)]
+    pub fn step_comparison(&mut self) -> Result<Option<String>, JsError> {
+        let Comparison { scenario, runs } = self.comparison.as_mut().ok_or_else(not_started)?;
+        let laps = scenario.settings.iterations;
+        for (ants, history) in runs.iter_mut() {
+            history.push(ants.step(&self.graph)?);
+        }
+        if runs[0].1.len() < laps as usize {
+            return Ok(None);
+        }
+        let mut report = run(&self.graph, scenario, &baselines(&scenario.mode), &|| true)?;
+        for (ants, history) in runs.iter_mut() {
+            let work = u64::from(scenario.settings.ants) * u64::from(laps);
+            let history = std::mem::take(history);
+            report.results.push(AlgorithmResult { work, history, ..ants.best(&self.graph) });
+        }
+        self.comparison = None;
+        Ok(Some(to_json(&report)?))
     }
 
     pub fn nearest(&self, lon: f64, lat: f64, max_meters: f64) -> Option<u32> {

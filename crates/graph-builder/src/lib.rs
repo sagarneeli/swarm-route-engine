@@ -32,10 +32,11 @@ impl Way {
     }
 
     pub fn is_drivable(&self) -> bool {
-        let closed = |key| matches!(self.tag(key), Some("no" | "private"));
+        // The tag that is most specific to cars wins.
+        let access =
+            ["motorcar", "motor_vehicle", "vehicle", "access"].iter().find_map(|k| self.tag(k));
         self.default_kmh().is_some()
-            && !closed("access")
-            && !closed("motor_vehicle")
+            && !matches!(access, Some("no" | "private"))
             && self.tag("oneway") != Some("reversible")
     }
 

@@ -95,3 +95,32 @@ test("a change tagged for later arrives on time, and the finished run is compare
   const kept = compared!.results.find((r) => r.algorithm === "antsWarm")!;
   expect(kept.costS).toBe(last!.best.costS);
 });
+
+test("edits are answered while a finished run is being compared", async () => {
+  const { client } = connect();
+  await client.loadCity("boston");
+  const events: string[] = [];
+  let finished = () => {};
+  const done = new Promise<void>((f) => (finished = f));
+  client.onFrame((f) => f.stats.iteration === 5 && finished());
+  client.onComparison(() => events.push("comparison"));
+  client.setPace(0);
+  const { mode, changes } = demos.boston.roadblock;
+  const late = changes.map((c) => ({ ...c, iteration: 3 }));
+  client.start({ ...boston, mode, settings: { ...settings, iterations: 5 }, changes: late } as Scenario);
+  client.resume();
+  await done;
+  await client.nearest([-71.08, 42.352]);
+  events.push("edit");
+  await vi.waitFor(() => expect(events).toEqual(["edit", "comparison"]));
+});
+
+test("a worker that cannot start fails the download instead of waiting", async () => {
+  const port: Port = { postMessage: () => {}, onmessage: null, onerror: null };
+  const client = createClient(port);
+  const loading = client.loadCity("boston");
+  port.onerror!(new Event("error"));
+  await expect(loading).rejects.toThrow();
+  await expect(client.loadCity("boston")).rejects.toThrow();
+  expect(client.broken()).toBe(true);
+});

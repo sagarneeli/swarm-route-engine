@@ -71,8 +71,16 @@ fn undrivable_ways_excluded() {
         (&[2, 7], &[ROAD, ("access", "private")]),
         (&[1, 5], &[ROAD, ("motor_vehicle", "no")]),
         (&[1, 6], &[("building", "yes")]),
+        (&[2, 5], &[ROAD, ("vehicle", "no"), ("name", "V")]),
+        (&[1, 7], &[ROAD, ("motorcar", "no"), ("name", "M")]),
     ]);
     assert_eq!((g.node_count(), g.edge_count()), (2, 2));
+}
+
+#[test]
+fn the_most_specific_access_tag_wins() {
+    let g = graph(&[(&[1, 2], &[ROAD, ("access", "no"), ("motor_vehicle", "yes")])]);
+    assert_eq!(g.edge_count(), 2);
 }
 
 #[test]

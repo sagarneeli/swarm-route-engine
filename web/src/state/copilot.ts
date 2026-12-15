@@ -32,6 +32,8 @@ export interface CopilotState {
   facts: Fact[];
   source: "model" | "computed" | null;
   proposal: Proposal | null;
+  /** The visitor's settings before they applied the proposal, for Undo. */
+  before: Settings | null;
   message: string | null;
   /** The map version the server does not have. */
   wrongMap: string | null;
@@ -55,6 +57,7 @@ const EMPTY: CopilotState = {
   facts: [],
   source: null,
   proposal: null,
+  before: null,
   message: null,
   wrongMap: null,
 };
@@ -134,6 +137,7 @@ export function createCopilot(app: App, fetcher: typeof fetch = fetch) {
       return () => void listeners.delete(f);
     },
     ask,
+    remember: (before: Settings) => set({ before }),
     /** Stops an answer in progress. A finished one stays. */
     cancel() {
       current?.abort();

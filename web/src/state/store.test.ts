@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { connect } from "../test/harness";
 import { encodeLink } from "./link";
 import { createApp } from "./store";
+import { roadStates } from "./summary";
 
 const open = (reducedMotion = false) => {
   const wires = connect();
@@ -151,4 +152,77 @@ test("a bad link explains itself and loads Boston", async () => {
   await ready(app);
   expect(app.get().city).toBe("boston");
   expect(app.get().notice).toBe("This link names a city that is not available. Showing Boston instead.");
+});
+
+test("a changed road on the ants' route clears their old time", async () => {
+  const { app } = await settled();
+  app.step();
+  await until(() => expect(app.get().ants?.costS).toBeGreaterThan(0));
+  app.blockBest();
+  await until(() => expect(app.get().scenario!.changes.length).toBeGreaterThan(0));
+  expect(app.get().ants).toBeNull();
+  app.step();
+  await until(() => expect(app.get().ants).not.toBeNull());
+});
+
+test("a road change that lands just after the last lap still fits the run", async () => {
+  const { app } = await settled();
+  app.setSettings({ iterations: 1, ants: 10 });
+  await ready(app);
+  const edge = app.get().exact!.results[0].edges[10];
+  app.step();
+  app.changeRoads([edge], "blocked");
+  await until(() => expect(app.get().scenario!.changes.length).toBeGreaterThan(0));
+  expect(app.get().scenario!.changes[0].iteration).toBe(2);
+  expect(app.get().scenario!.settings.iterations).toBe(31);
+  expect(app.get().status).toBe("running");
+});
+
+test("a late server check does not judge a changed run", async () => {
+  const { app } = await settled();
+  app.step();
+  await until(() => expect(app.get().ants).not.toBeNull());
+  let answer = (_: Response) => {};
+  vi.stubGlobal("fetch", () => new Promise<Response>((done) => (answer = done)));
+  app.verify();
+  app.blockBest();
+  await until(() => expect(app.get().scenario!.changes.length).toBeGreaterThan(0));
+  answer(new Response("{}", { status: 429 }));
+  await new Promise((done) => setTimeout(done, 30));
+  vi.unstubAllGlobals();
+  expect(app.get().verdict).toBeNull();
+});
+
+test("a failed first download can be tried again", async () => {
+  const { app, offline } = open(true);
+  offline.add("boston");
+  await app.selectCity("boston");
+  expect(app.get()).toMatchObject({ info: null, failed: true });
+  offline.clear();
+  app.retry();
+  expect(app.get().failed).toBe(false);
+  await ready(app);
+  expect(app.get().city).toBe("boston");
+});
+
+test("two quick stops are both added", async () => {
+  const { app } = await settled();
+  app.chooseDemo("deliveries");
+  await ready(app);
+  await Promise.all([app.addStop([-71.08, 42.352]), app.addStop([-71.06, 42.358])]);
+  expect((app.get().scenario!.mode as { stops: number[] }).stops).toHaveLength(12);
+});
+
+test("with one direction only, choosing a road again switches its direction", async () => {
+  const { app } = await settled();
+  const { reverse } = app.get().info!.roads;
+  const edge = reverse.findIndex((r) => r >= 0);
+  app.setOneWay(true);
+  const closed = () => [...roadStates(app.get().scenario!.changes, 0)].filter(([, e]) => e === "blocked").map(([r]) => r);
+  for (const expected of [[edge], [reverse[edge]], []]) {
+    const before = app.get().scenario!.changes.length;
+    app.toggleRoad(edge, "blocked");
+    await until(() => expect(app.get().scenario!.changes.length).toBeGreaterThan(before));
+    expect(closed()).toEqual(expected);
+  }
 });

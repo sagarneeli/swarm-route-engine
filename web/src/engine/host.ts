@@ -59,11 +59,20 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
   let running = false;
   let pace = 900;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let comparing: ReturnType<typeof setTimeout> | undefined;
 
   const stop = () => {
     running = false;
     clearTimeout(timer);
+    clearTimeout(comparing);
   };
+
+  /** One lap at a time, so the visitor's next edit never waits for the whole comparison. */
+  function compare() {
+    const report = engine!.stepComparison();
+    if (report === undefined) comparing = setTimeout(compare);
+    else post({ type: "comparison", runId: run!.id, report: JSON.parse(report) });
+  }
 
   async function load(id: number, city: CityId) {
     latestLoad = id;
@@ -111,7 +120,8 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
       stop();
       // With no mid-run change, both kinds of ants would do the same thing.
       if (changes.some((c) => c.iteration > 1)) {
-        post({ type: "comparison", runId: run.id, report: JSON.parse(engine.run(JSON.stringify(run.scenario))) });
+        engine.startComparison(JSON.stringify(run.scenario));
+        comparing = setTimeout(compare);
       }
     } else if (running) {
       timer = setTimeout(step, Math.max(0, pace - (performance.now() - began)));
@@ -155,6 +165,7 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
         return sendExact([]);
       case "change": {
         const added = m.changes.map((c): Change => JSON.parse(engine!.applyChange(JSON.stringify(c))));
+        clearTimeout(comparing);
         run!.scenario = { ...run!.scenario, changes: insertChanges(run!.scenario.changes, added) };
         added.forEach((c) => run!.announced.add(c));
         return sendExact(added);
