@@ -1,0 +1,1922 @@
+[
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "route",
+      "from": 4595,
+      "to": 3634
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294226954
+    },
+    "changes": []
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "route",
+      "from": 4890,
+      "to": 3632
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294136224
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 12362,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 1672,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 13095,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 13203,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "route",
+      "from": 2802,
+      "to": 6249
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294488138
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 6407,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 9206,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 5183,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 8784,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "route",
+      "from": 2306,
+      "to": 3375
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294963049
+    },
+    "changes": []
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "route",
+      "from": 16,
+      "to": 2514
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294178649
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 13565,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 12565,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 9086,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 82,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "route",
+      "from": 4952,
+      "to": 4282
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294137006
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 10562,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 8528,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 13330,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 13517,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "deliveries",
+      "start": 2532,
+      "stops": [
+        5698,
+        5749
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294766274
+    },
+    "changes": []
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "deliveries",
+      "start": 460,
+      "stops": [
+        5889,
+        5426,
+        5258,
+        83,
+        196,
+        315,
+        2844
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294760585
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 4022,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 4189,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 9208,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 11002,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "deliveries",
+      "start": 6083,
+      "stops": [
+        1894,
+        5513,
+        3449,
+        1732,
+        3801,
+        3998,
+        4819,
+        6238,
+        707,
+        5081,
+        2190,
+        1577
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294453468
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 11169,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 8154,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 4026,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 9745,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "boston",
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "mode": {
+      "type": "deliveries",
+      "start": 3313,
+      "stops": [
+        1268,
+        4801,
+        122,
+        4814,
+        1913,
+        5194,
+        2951,
+        1172,
+        2330,
+        1383,
+        4922,
+        5242,
+        1635,
+        3959,
+        1637,
+        3703,
+        490,
+        3827,
+        3456,
+        1603,
+        2162,
+        3653,
+        3822,
+        2423,
+        387
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294577733
+    },
+    "changes": []
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "route",
+      "from": 3287,
+      "to": 3578
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294002096
+    },
+    "changes": []
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "route",
+      "from": 2926,
+      "to": 2810
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294794334
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 167,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 2826,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 7159,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 6295,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "route",
+      "from": 4225,
+      "to": 2400
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294841034
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 2265,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 910,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 907,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 6603,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "route",
+      "from": 1438,
+      "to": 1224
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294591939
+    },
+    "changes": []
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "route",
+      "from": 318,
+      "to": 3767
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294834330
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 8114,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 2,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 2924,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 2928,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "route",
+      "from": 3272,
+      "to": 786
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294745792
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 4288,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 9335,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 2807,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 8731,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "deliveries",
+      "start": 3289,
+      "stops": [
+        231,
+        3253
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294759157
+    },
+    "changes": []
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "deliveries",
+      "start": 3121,
+      "stops": [
+        4097,
+        3357,
+        3848,
+        1749,
+        1940,
+        3547,
+        1201
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294352440
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 7777,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 135,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 3412,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 2575,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "deliveries",
+      "start": 2204,
+      "stops": [
+        2383,
+        2710,
+        3512,
+        3960,
+        3952,
+        3920,
+        1119,
+        2599,
+        3943,
+        3356,
+        3205,
+        1183
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294818765
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 6522,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 9570,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 8339,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 2142,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "manhattan",
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "mode": {
+      "type": "deliveries",
+      "start": 2602,
+      "stops": [
+        3077,
+        3849,
+        2966,
+        2112,
+        1865,
+        3280,
+        1326,
+        615,
+        2973,
+        1351,
+        3698,
+        3563,
+        1018,
+        2886,
+        728,
+        844,
+        3524,
+        2755,
+        1423,
+        933,
+        3632,
+        861,
+        4322,
+        450,
+        4005
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294945257
+    },
+    "changes": []
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "route",
+      "from": 5557,
+      "to": 4618
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294925916
+    },
+    "changes": []
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "route",
+      "from": 5180,
+      "to": 4247
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294070433
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 10781,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 13810,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 16101,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 21797,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "route",
+      "from": 4471,
+      "to": 7965
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294796054
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 468,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 13560,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 11019,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 7441,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "route",
+      "from": 9035,
+      "to": 8263
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294621369
+    },
+    "changes": []
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "route",
+      "from": 6747,
+      "to": 2946
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294323565
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 472,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 21321,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 10074,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 21868,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "route",
+      "from": 6621,
+      "to": 2663
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294153397
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 8088,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 15931,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 9867,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 8088,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "deliveries",
+      "start": 4787,
+      "stops": [
+        2659,
+        7292
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294683521
+    },
+    "changes": []
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "deliveries",
+      "start": 1705,
+      "stops": [
+        8275,
+        9542,
+        6602,
+        4200,
+        9664,
+        1150,
+        3072
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294344224
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 23136,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 17774,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 345,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 26106,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "deliveries",
+      "start": 6029,
+      "stops": [
+        3187,
+        2374,
+        291,
+        668,
+        9740,
+        395,
+        442,
+        4094,
+        4532,
+        4304,
+        8944,
+        9909
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4293987962
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 2071,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 10194,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 272,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 23748,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "san-francisco",
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "mode": {
+      "type": "deliveries",
+      "start": 1833,
+      "stops": [
+        3673,
+        4124,
+        8639,
+        1675,
+        2014,
+        5067,
+        633,
+        1379,
+        3765,
+        671,
+        7115,
+        3220,
+        2071,
+        3819,
+        9347,
+        6126,
+        6921,
+        754,
+        5866,
+        3313,
+        8477,
+        7382,
+        7922,
+        1551,
+        1695
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294738602
+    },
+    "changes": []
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "route",
+      "from": 5179,
+      "to": 4076
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294191268
+    },
+    "changes": []
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "route",
+      "from": 5759,
+      "to": 374
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294241457
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 567,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 883,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 172,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 19925,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "route",
+      "from": 9131,
+      "to": 6436
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294888749
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 366,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 6936,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 564,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 14252,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "route",
+      "from": 7351,
+      "to": 333
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294529328
+    },
+    "changes": []
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "route",
+      "from": 8130,
+      "to": 8956
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294853100
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 475,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 15003,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 4753,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 703,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "route",
+      "from": 4541,
+      "to": 3434
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294400857
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 17224,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 18085,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 4660,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 10602,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "deliveries",
+      "start": 8371,
+      "stops": [
+        4358,
+        8580
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294950547
+    },
+    "changes": []
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "deliveries",
+      "start": 3440,
+      "stops": [
+        2390,
+        5679,
+        6749,
+        827,
+        3226,
+        8952,
+        904
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294224166
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 2932,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 2327,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 17984,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 1338,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "deliveries",
+      "start": 741,
+      "stops": [
+        8337,
+        6933,
+        3894,
+        6606,
+        822,
+        4771,
+        3627,
+        306,
+        6805,
+        6621,
+        660,
+        1608
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294887402
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 19457,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 238,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 17013,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 8717,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "london",
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "mode": {
+      "type": "deliveries",
+      "start": 6756,
+      "stops": [
+        1080,
+        3737,
+        580,
+        2496,
+        3110,
+        3160,
+        4264,
+        7883,
+        9167,
+        5937,
+        5756,
+        8136,
+        7666,
+        8487,
+        8587,
+        5278,
+        7325,
+        1244,
+        5665,
+        4701,
+        4531,
+        9006,
+        4049,
+        466,
+        8797
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4293999488
+    },
+    "changes": []
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "route",
+      "from": 7796,
+      "to": 8650
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294634276
+    },
+    "changes": []
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "route",
+      "from": 2017,
+      "to": 5997
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294406479
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 1340,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 1458,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 22215,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 5603,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "route",
+      "from": 5276,
+      "to": 8724
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294794892
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 22314,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 12833,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 22293,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 999,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "route",
+      "from": 961,
+      "to": 5275
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294396724
+    },
+    "changes": []
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "route",
+      "from": 8672,
+      "to": 7087
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294267562
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 7876,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 8193,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 12547,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 1087,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "route",
+      "from": 657,
+      "to": 2245
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 1.0,
+      "beta": 4.0,
+      "evaporation": 0.1,
+      "seed": 4294899823
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 22053,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 21749,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 22005,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 7539,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "deliveries",
+      "start": 417,
+      "stops": [
+        1339,
+        6555
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.7,
+      "beta": 3.3,
+      "evaporation": 0.35,
+      "seed": 4294006538
+    },
+    "changes": []
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "deliveries",
+      "start": 6672,
+      "stops": [
+        7693,
+        7205,
+        3265,
+        330,
+        7602,
+        438,
+        8983
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 2.3,
+      "beta": 1.7,
+      "evaporation": 0.05,
+      "seed": 4294760582
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 14407,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 13915,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 10606,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 6175,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "deliveries",
+      "start": 7287,
+      "stops": [
+        8397,
+        4289,
+        4195,
+        2115,
+        240,
+        3053,
+        3982,
+        1626,
+        399,
+        2892,
+        5424,
+        152
+      ],
+      "returnToStart": true
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 5.0,
+      "beta": 10.0,
+      "evaporation": 0.95,
+      "seed": 4294679937
+    },
+    "changes": [
+      {
+        "iteration": 1,
+        "edge": 8525,
+        "effect": {
+          "slowed": 1.5
+        }
+      },
+      {
+        "iteration": 8,
+        "edge": 4584,
+        "effect": "blocked"
+      },
+      {
+        "iteration": 8,
+        "edge": 9090,
+        "effect": {
+          "slowed": 5.0
+        }
+      },
+      {
+        "iteration": 14,
+        "edge": 7957,
+        "effect": "cleared"
+      }
+    ]
+  },
+  {
+    "city": "bengaluru",
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "mode": {
+      "type": "deliveries",
+      "start": 1776,
+      "stops": [
+        5796,
+        8082,
+        4322,
+        8295,
+        1457,
+        1865,
+        4842,
+        955,
+        8541,
+        5984,
+        1417,
+        376,
+        6102,
+        1415,
+        9114,
+        1003,
+        1192,
+        1288,
+        2980,
+        6870,
+        3241,
+        9074,
+        3095,
+        4927,
+        1687
+      ],
+      "returnToStart": false
+    },
+    "settings": {
+      "ants": 40,
+      "iterations": 20,
+      "alpha": 0.0,
+      "beta": 0.5,
+      "evaporation": 0.01,
+      "seed": 4294442765
+    },
+    "changes": []
+  }
+]

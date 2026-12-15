@@ -13,6 +13,8 @@ pub struct DeliveryColony {
     appeal: Vec<f64>,
     weight: Vec<f64>,
     best: Option<Tour>,
+    /// Visiting orders from the latest iteration.
+    orders: Vec<Vec<u8>>,
 }
 
 impl DeliveryColony {
@@ -30,6 +32,7 @@ impl DeliveryColony {
             settings: s,
             iteration: 0,
             best: None,
+            orders: Vec::new(),
             matrix: m,
             return_to_start,
         })
@@ -40,11 +43,11 @@ impl DeliveryColony {
         for (w, (&p, &a)) in self.weight.iter_mut().zip(self.pheromone.iter().zip(&self.appeal)) {
             *w = libm::pow(f64::from(p), self.settings.alpha) * a;
         }
-        let mut arrived = 0;
+        self.orders.clear();
         let mut leader: Option<Tour> = None;
         for _ in 0..self.settings.ants {
             let Some(tour) = self.walk() else { continue };
-            arrived += 1;
+            self.orders.push(tour.order.clone());
             if leader.as_ref().is_none_or(|l| tour.cost_s < l.cost_s) {
                 leader = Some(tour);
             }
@@ -62,7 +65,7 @@ impl DeliveryColony {
             iteration: self.iteration,
             best_s: self.best.as_ref().map(|b| b.cost_s),
             iteration_best_s,
-            arrived,
+            arrived: self.orders.len() as u16,
         }
     }
 
@@ -82,6 +85,10 @@ impl DeliveryColony {
 
     pub fn best(&self) -> Option<&Tour> {
         self.best.as_ref()
+    }
+
+    pub fn orders(&self) -> &[Vec<u8>] {
+        &self.orders
     }
 
     /// One value per ordered pair of points, row by row.

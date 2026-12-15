@@ -13,7 +13,7 @@ mod tour;
 pub use ants::{AcoSettings, IterationStats};
 pub use changes::{Change, CostView, Effect};
 pub use delivery_colony::DeliveryColony;
-pub use exact::{astar, dijkstra, travel_times, Matrix, Route};
+pub use exact::{astar, dijkstra, legs, travel_times, Matrix, Route};
 pub use graph::{haversine_m, EdgeId, EdgeParts, Graph, GraphError, GraphParts, NodeId};
 pub use rng::Rng;
 pub use route_colony::RouteColony;

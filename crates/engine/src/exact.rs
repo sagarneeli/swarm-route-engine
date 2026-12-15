@@ -39,6 +39,19 @@ pub fn travel_times(g: &Graph, c: &CostView, points: &[NodeId]) -> Matrix {
     Matrix { n: points.len(), cost_s }
 }
 
+/// The fastest roads between every pair of points, row by row like `Matrix`.
+/// Unreachable pairs are empty.
+pub fn legs(g: &Graph, c: &CostView, points: &[NodeId]) -> Vec<Vec<EdgeId>> {
+    points
+        .iter()
+        .flat_map(|&from| {
+            let search = Search::run(g, c, from, None, |_| 0.0);
+            let leg = |&to| search.edges_to(g, from, to).unwrap_or_default();
+            points.iter().map(leg).collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 struct Search {
     cost_s: Vec<f64>,
     arrived_by: Vec<EdgeId>,
@@ -83,8 +96,12 @@ impl Search {
     }
 
     fn route(self, g: &Graph, from: NodeId, to: NodeId) -> Option<Route> {
-        let cost_s = self.cost_s[to as usize];
-        if !cost_s.is_finite() {
+        let edges = self.edges_to(g, from, to)?;
+        Some(Route { edges, cost_s: self.cost_s[to as usize], visited: self.visited })
+    }
+
+    fn edges_to(&self, g: &Graph, from: NodeId, to: NodeId) -> Option<Vec<EdgeId>> {
+        if !self.cost_s[to as usize].is_finite() {
             return None;
         }
         let mut edges = Vec::new();
@@ -95,7 +112,7 @@ impl Search {
             at = g.tail(e);
         }
         edges.reverse();
-        Some(Route { edges, cost_s, visited: self.visited })
+        Some(edges)
     }
 }
 

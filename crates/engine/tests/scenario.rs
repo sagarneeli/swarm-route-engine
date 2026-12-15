@@ -2,8 +2,8 @@ mod common;
 
 use common::{assert_valid, boston};
 use engine::{
-    run, AcoSettings, Algorithm, AlgorithmResult, Change, CostView, Effect, EngineError, Graph,
-    Mode, Route, Scenario,
+    run, AcoSettings, Algorithm, AlgorithmResult, AntRun, Change, CostView, Effect, EngineError,
+    Graph, Mode, Route, Scenario,
 };
 use Algorithm::*;
 
@@ -188,4 +188,69 @@ fn json_shape_is_stable() {
         names.unwrap(),
         r#"["dijkstra","aStar","antsWarm","antsCold","nearestImproved","exactTour"]"#
     );
+}
+
+#[test]
+fn live_changes_match_a_replay() {
+    let g = boston();
+    for s in [route(&g), deliveries(&g, 6)] {
+        let best = solve(&g, &s, &[AntsWarm]).remove(0);
+        let edge = best.edges[best.edges.len() / 2];
+        let mut live = AntRun::new(&g, &s, true).unwrap();
+        let mut history = Vec::new();
+        let mut log = Vec::new();
+        for i in 1..=12 {
+            if i == 6 {
+                log.push(live.change(&g, edge, Effect::Blocked).unwrap());
+            }
+            history.push(live.step(&g).unwrap());
+        }
+        assert_eq!(log, [Change { iteration: 6, edge, effect: Effect::Blocked }]);
+        let replay = solve(&g, &Scenario { changes: log, ..s }, &[AntsWarm]).remove(0);
+        assert_eq!(history, replay.history);
+        assert_eq!(live.best(&g).edges, replay.edges);
+    }
+}
+
+#[test]
+fn live_changes_are_checked() {
+    let g = boston();
+    let mut live = AntRun::new(&g, &route(&g), true).unwrap();
+    let missing = g.edge_count() as u32;
+    let error = live.change(&g, missing, Effect::Blocked).unwrap_err();
+    assert_eq!(error, EngineError::UnknownEdge(missing));
+    assert_eq!(live.change(&g, 0, Effect::Slowed(4.0)), Err(EngineError::InvalidSlowdown));
+    for _ in 0..500 {
+        live.change(&g, 0, Effect::Blocked).unwrap();
+    }
+    assert_eq!(live.change(&g, 0, Effect::Cleared), Err(EngineError::InvalidChanges));
+}
+
+#[test]
+fn delivery_pheromone_lands_on_roads() {
+    let g = boston();
+    let mut live = AntRun::new(&g, &deliveries(&g, 6), true).unwrap();
+    for _ in 0..12 {
+        live.step(&g).unwrap();
+    }
+    let trail = live.pheromone_by_road(&g);
+    assert_eq!(trail.len(), g.edge_count());
+    let best = live.best(&g);
+    let strongest = trail.iter().copied().fold(0.0, f32::max);
+    assert!(best.edges.iter().any(|&e| trail[e as usize] == strongest));
+    assert!(trail.contains(&0.0), "roads on no leg stay dark");
+}
+
+#[test]
+fn ant_paths_follow_roads_in_both_modes() {
+    let g = boston();
+    for s in [route(&g), deliveries(&g, 6)] {
+        let mut live = AntRun::new(&g, &s, true).unwrap();
+        live.step(&g).unwrap();
+        let paths = live.ant_paths(&g, 5);
+        assert_eq!(paths.len(), 5);
+        for path in paths {
+            assert!(path.windows(2).all(|w| g.out_edges(g.head(w[0])).contains(&w[1])));
+        }
+    }
 }
