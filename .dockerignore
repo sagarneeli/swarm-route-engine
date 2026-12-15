@@ -1,0 +1,14 @@
+*
+!Cargo.toml
+!Cargo.lock
+!crates
+!data/graphs
+!data/LICENSE
+!data/cities.json
+!scripts
+!web
+**/target
+**/node_modules
+**/dist
+**/.env*
+web/src/engine/pkg

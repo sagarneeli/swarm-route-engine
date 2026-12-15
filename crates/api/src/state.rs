@@ -1,0 +1,61 @@
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+
+use engine::Graph;
+
+use crate::limits::SolvePool;
+use crate::metrics::Metrics;
+
+pub struct Config {
+    pub graphs_dir: PathBuf,
+    pub allowed_origins: Vec<String>,
+    /// How many solves may run at once.
+    pub solve_workers: usize,
+    pub solve_limit: Duration,
+}
+
+#[derive(Debug)]
+pub struct StartError(pub String);
+
+impl std::fmt::Display for StartError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for StartError {}
+
+pub struct AppState {
+    pub graphs: BTreeMap<String, Arc<Graph>>,
+    pub pool: SolvePool,
+    pub metrics: Metrics,
+}
+
+impl AppState {
+    /// Loads every `<city>.graph` file in the graphs directory.
+    pub fn load(config: Config) -> Result<Self, StartError> {
+        let dir = &config.graphs_dir;
+        let fail = |what: &dyn std::fmt::Display| StartError(format!("{}: {what}", dir.display()));
+        let mut graphs = BTreeMap::new();
+        for entry in std::fs::read_dir(dir).map_err(|e| fail(&e))? {
+            let path = entry.map_err(|e| fail(&e))?.path();
+            if path.extension().is_none_or(|e| e != "graph") {
+                continue;
+            }
+            let bytes = std::fs::read(&path).map_err(|e| fail(&e))?;
+            let graph = Graph::from_bytes(&bytes).map_err(|e| fail(&e))?;
+            let city = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+            graphs.insert(city, Arc::new(graph));
+        }
+        if graphs.is_empty() {
+            return Err(fail(&"no road graphs found"));
+        }
+        Ok(Self {
+            graphs,
+            pool: SolvePool::new(config.solve_workers, config.solve_limit),
+            metrics: Metrics::new(),
+        })
+    }
+}
