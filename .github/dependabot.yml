@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { rust: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { web: { patterns: ["*"] } }
+    ignore:
+      # deck.gl does not support MapLibre 6 yet.
+      - dependency-name: maplibre-gl
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directories: [/crates/api, /web]
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ["*"] } }
