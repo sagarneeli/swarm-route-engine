@@ -167,7 +167,13 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
 
   const bounds = cityOf(first.city).bbox;
   // A short map, such as a phone with its details open, needs every pixel.
-  const padding = () => Math.min(40, container.clientHeight * 0.08);
+  const padding = () => {
+    const room = Math.min(40, container.clientHeight * 0.08);
+    // On a phone the instructions span the map, so keep the trip below them.
+    const hint = container.parentElement?.querySelector<HTMLElement>(".hint");
+    const covered = hint && hint.offsetWidth > container.clientWidth * 0.6 ? hint.offsetTop + hint.offsetHeight : 0;
+    return { top: room + Math.min(covered, container.clientHeight * 0.4), bottom: room, left: room, right: room };
+  };
   /** The visitor chose their own view, so leave it alone. */
   let moved = false;
   const map = new Map({
@@ -354,7 +360,9 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
       fit();
       shown = { ...shown, view: state.view };
     }
-    shown = { ...shown, theme: state.theme, run: state.run };
+    // The instructions appear or leave with the tool, once React has drawn them.
+    if (state.tool !== (shown.tool ?? "pan")) requestAnimationFrame(fit);
+    shown = { ...shown, theme: state.theme, run: state.run, tool: state.tool };
     schedule();
   }
 
