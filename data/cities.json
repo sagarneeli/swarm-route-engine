@@ -1,0 +1,9 @@
+[
+  {
+    "id": "boston",
+    "name": "Boston",
+    "bbox": [-71.13, 42.32, -71.03, 42.385],
+    "center": [-71.08, 42.352],
+    "extract": "north-america/us/massachusetts"
+  }
+]

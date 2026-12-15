@@ -1,0 +1,14 @@
+The road graphs in data/graphs are derived from OpenStreetMap.
+
+(c) OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+They are available under the Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Extracts were downloaded from Geofabrik (https://download.geofabrik.de).
+Each graph's manifest records the extract date. Rebuild a graph with:
+
+  cargo run --release -p graph-builder -- --city <id> --pbf <path> --out data/graphs
+
+The rest of this repository is under the MIT License in the root LICENSE file.

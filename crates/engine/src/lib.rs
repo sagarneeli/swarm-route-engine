@@ -4,7 +4,7 @@ mod changes;
 mod graph;
 
 pub use changes::{Change, CostView, Effect};
-pub use graph::{EdgeId, EdgeParts, Graph, GraphError, GraphParts, NodeId};
+pub use graph::{haversine_m, EdgeId, EdgeParts, Graph, GraphError, GraphParts, NodeId};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineError {
