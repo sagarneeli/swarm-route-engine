@@ -1,0 +1,42 @@
+{
+  "boston": {
+    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
+    "route": {
+      "type": "route",
+      "from": 4474,
+      "to": 3496
+    }
+  },
+  "manhattan": {
+    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
+    "route": {
+      "type": "route",
+      "from": 842,
+      "to": 2187
+    }
+  },
+  "san-francisco": {
+    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
+    "route": {
+      "type": "route",
+      "from": 8070,
+      "to": 1907
+    }
+  },
+  "london": {
+    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
+    "route": {
+      "type": "route",
+      "from": 8262,
+      "to": 5310
+    }
+  },
+  "bengaluru": {
+    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
+    "route": {
+      "type": "route",
+      "from": 6545,
+      "to": 5114
+    }
+  }
+}

@@ -1,0 +1,61 @@
+import type { Roads } from "../types";
+
+/** The engine never lets pheromone fall below this. */
+const FLOOR = 0.002;
+/** Trails closer than this to an untouched road are noise on the map. */
+const VISIBLE = 0.02;
+
+export interface Trip {
+  path: Float32Array;
+  /** When the ant reaches each point, from 0 to 1. */
+  times: number[];
+}
+
+export const roadShape = ({ positions, starts }: Roads, road: number) =>
+  positions.subarray(starts[road] * 2, starts[road + 1] * 2);
+
+/** Joins roads into one line, without repeating the points where they meet. */
+export function joinRoads(edges: ArrayLike<number>, roads: Roads): Float32Array {
+  const line: number[] = [];
+  for (let i = 0; i < edges.length; i++) {
+    const shape = roadShape(roads, edges[i]);
+    for (let p = i === 0 ? 0 : 2; p < shape.length; p++) line.push(shape[p]);
+  }
+  return Float32Array.from(line);
+}
+
+/** Every ant moves at the same speed, so shorter trips arrive first. */
+export function antTrips(antPaths: Uint32Array, roads: Roads): Trip[] {
+  const trips: Trip[] = [];
+  let longest = 0;
+  for (let at = 0; at < antPaths.length; at += antPaths[at] + 1) {
+    const path = joinRoads(antPaths.subarray(at + 1, at + 1 + antPaths[at]), roads);
+    if (path.length < 4) continue;
+    const squeeze = Math.cos((path[1] * Math.PI) / 180);
+    const times = [0];
+    for (let p = 2; p < path.length; p += 2) {
+      const step = Math.hypot((path[p] - path[p - 2]) * squeeze, path[p + 1] - path[p - 1]);
+      times.push(times[times.length - 1] + step);
+    }
+    longest = Math.max(longest, times[times.length - 1]);
+    trips.push({ path, times });
+  }
+  for (const trip of trips) trip.times = trip.times.map((t) => t / longest);
+  return trips;
+}
+
+/**
+ * Roads that ants have reinforced, weakest first so strong trails end up on top.
+ * All roads start full and fade together, so heat is measured against an untouched road.
+ */
+export function strongRoads(pheromone: Float32Array) {
+  let untouched = 1;
+  for (const value of pheromone) if (value > 0 && value < untouched) untouched = value;
+  const found: { road: number; heat: number }[] = [];
+  pheromone.forEach((value, road) => {
+    // Pheromone spans three orders of magnitude, so show it on a log scale.
+    const heat = value > 0 ? Math.log(value / untouched) / Math.log(1 / FLOOR) : 0;
+    if (heat > VISIBLE) found.push({ road, heat: Math.min(1, Math.sqrt(heat)) });
+  });
+  return found.sort((a, b) => a.heat - b.heat);
+}

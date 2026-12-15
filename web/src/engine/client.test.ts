@@ -1,0 +1,71 @@
+import { expect, test, vi } from "vitest";
+import demos from "../../../data/demos.json";
+import { connect } from "../test/harness";
+import type { Frame, Scenario } from "../types";
+import { createClient, type Port } from "./client";
+
+const settings = { ants: 20, iterations: 3, alpha: 1, beta: 4, evaporation: 0.1, seed: 1 };
+const boston = {
+  city: "boston",
+  graphHash: demos.boston.graphHash,
+  mode: demos.boston.route,
+  settings,
+  changes: [],
+} as Scenario;
+
+test("steps the real engine and stops at the last iteration", async () => {
+  const { client } = connect();
+  const info = await client.loadCity("boston");
+  expect(info.hash).toBe(demos.boston.graphHash);
+  expect(info.roads.streets.length).toBeLessThan(info.roads.starts.length - 1);
+
+  const frames: Frame[] = [];
+  client.onFrame((f) => frames.push(f));
+  client.setPace(0);
+  client.start(boston);
+  client.resume();
+  await vi.waitFor(() => expect(frames).toHaveLength(3));
+  await new Promise((done) => setTimeout(done, 50));
+  expect(frames.map((f) => f.stats.iteration)).toEqual([1, 2, 3]);
+  expect(frames[2].pheromone).toHaveLength(info.roads.starts.length - 1);
+  expect(frames[2].antPaths.length).toBeGreaterThan(20);
+});
+
+test("a road change gives a new exact answer", async () => {
+  const { client } = connect();
+  await client.loadCity("boston");
+  const reports: (number | null)[] = [];
+  const edges: number[][] = [];
+  client.onExact((e) => {
+    reports.push(e.report.results[0].costS);
+    edges.push(e.report.results[0].edges);
+  });
+  client.start(boston);
+  await vi.waitFor(() => expect(reports).toHaveLength(1));
+  client.applyChange({ edge: edges[0][10], effect: "blocked" });
+  await vi.waitFor(() => expect(reports).toHaveLength(2));
+  expect(reports[1]).toBeGreaterThan(reports[0]!);
+  expect(edges[1]).not.toContain(edges[0][10]);
+});
+
+test("drops frames from an old runId after city switch", async () => {
+  const sent: { type: string; id?: number; runId?: number }[] = [];
+  const port: Port = { postMessage: (m) => sent.push(m as never), onmessage: null };
+  const client = createClient(port);
+  const seen: number[] = [];
+  client.onFrame((f) => seen.push(f.runId));
+  const reply = (data: unknown) => port.onmessage!({ data });
+  const load = async (id: "boston" | "london") => {
+    const loading = client.loadCity(id);
+    reply({ type: "loaded", id: sent.at(-1)!.id, info: { id } });
+    await loading;
+  };
+
+  await load("boston");
+  client.start(boston);
+  const { runId } = sent.at(-1)!;
+  reply({ type: "frame", frame: { runId } });
+  await load("london");
+  reply({ type: "frame", frame: { runId } });
+  expect(seen).toEqual([runId]);
+});
