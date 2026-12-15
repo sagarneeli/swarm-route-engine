@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use engine::{Change, CostView, EdgeId, Effect, Graph, NodeId, Rng, Route};
+use engine::{Change, CostView, EdgeId, EdgeParts, Effect, Graph, GraphParts, NodeId, Rng, Route};
 
 pub fn boston() -> Graph {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/graphs/boston.graph");
@@ -40,4 +40,22 @@ pub fn assert_valid(g: &Graph, c: &CostView, r: &Route, from: NodeId, to: NodeId
     }
     assert_eq!(at, to);
     assert!((cost - r.cost_s).abs() < 1e-6, "stated {} but costs {cost}", r.cost_s);
+}
+
+/// Nodes are (east, north) in meters. Roads are one-way: tail, head, seconds.
+pub fn small(nodes: &[(f64, f64)], roads: &[(u32, u32, f64)]) -> Graph {
+    Graph::from_parts(GraphParts {
+        nodes: nodes.iter().map(|(x, y)| [x / 111_195.0, y / 111_195.0]).collect(),
+        edges: roads
+            .iter()
+            .map(|&(tail, head, time_s)| EdgeParts {
+                tail,
+                head,
+                time_s,
+                street: None,
+                shape: vec![],
+            })
+            .collect(),
+    })
+    .unwrap()
 }
