@@ -53,9 +53,7 @@ impl Way {
             };
             number.trim().parse::<f64>().ok().map(|n| n * factor)
         });
-        let kmh = tagged
-            .filter(|k| (5.0..=150.0).contains(k))
-            .or(self.default_kmh())?;
+        let kmh = tagged.filter(|k| (5.0..=150.0).contains(k)).or(self.default_kmh())?;
         Some(kmh / 3.6)
     }
 
@@ -86,19 +84,12 @@ struct Segment<'a> {
 /// points that only give a road its shape.
 pub fn build(map: &RawMap) -> GraphParts {
     let positions: Vec<[f64; 2]> = map.nodes.values().copied().collect();
-    let index: BTreeMap<i64, usize> = map
-        .nodes
-        .keys()
-        .enumerate()
-        .map(|(i, &id)| (id, i))
-        .collect();
+    let index: BTreeMap<i64, usize> =
+        map.nodes.keys().enumerate().map(|(i, &id)| (id, i)).collect();
 
     let segments = segments(map, &index, &positions);
     let keep = largest_strong_part(positions.len(), &segments);
-    let segments: Vec<_> = segments
-        .into_iter()
-        .filter(|s| keep[s.tail] && keep[s.head])
-        .collect();
+    let segments: Vec<_> = segments.into_iter().filter(|s| keep[s.tail] && keep[s.head]).collect();
     merge_shape_points(&positions, &segments)
 }
 
@@ -123,20 +114,10 @@ fn segments<'a>(
             }
             let street = way.tag("name");
             if forward {
-                out.push(Segment {
-                    tail: a,
-                    head: b,
-                    time_s,
-                    street,
-                });
+                out.push(Segment { tail: a, head: b, time_s, street });
             }
             if backward {
-                out.push(Segment {
-                    tail: b,
-                    head: a,
-                    time_s,
-                    street,
-                });
+                out.push(Segment { tail: b, head: a, time_s, street });
             }
         }
     }
@@ -194,20 +175,15 @@ fn largest_strong_part(n: usize, segments: &[Segment]) -> Vec<bool> {
 }
 
 fn merge_shape_points(positions: &[[f64; 2]], segments: &[Segment]) -> GraphParts {
-    let (mut out, mut into) = (
-        vec![Vec::new(); positions.len()],
-        vec![Vec::new(); positions.len()],
-    );
+    let (mut out, mut into) =
+        (vec![Vec::new(); positions.len()], vec![Vec::new(); positions.len()]);
     for s in segments {
         out[s.tail].push(s);
         into[s.head].push(s);
     }
     let passes_through = |v: usize| {
-        let neighbors: BTreeSet<usize> = out[v]
-            .iter()
-            .map(|s| s.head)
-            .chain(into[v].iter().map(|s| s.tail))
-            .collect();
+        let neighbors: BTreeSet<usize> =
+            out[v].iter().map(|s| s.head).chain(into[v].iter().map(|s| s.tail)).collect();
         let streets: BTreeSet<_> = out[v].iter().chain(&into[v]).map(|s| s.street).collect();
         let roads = (out[v].len(), into[v].len());
         neighbors.len() == 2
@@ -235,10 +211,7 @@ fn merge_shape_points(positions: &[[f64; 2]], segments: &[Segment]) -> GraphPart
             let mut shape = vec![point(start), point(segment.head)];
             while merged[segment.head] {
                 let (came_from, at) = (segment.tail, segment.head);
-                segment = out[at]
-                    .iter()
-                    .find(|s| s.head != came_from)
-                    .expect("checked above");
+                segment = out[at].iter().find(|s| s.head != came_from).expect("checked above");
                 time_s += segment.time_s;
                 shape.push(point(segment.head));
             }
@@ -254,8 +227,5 @@ fn merge_shape_points(positions: &[[f64; 2]], segments: &[Segment]) -> GraphPart
             }
         }
     }
-    GraphParts {
-        nodes: ids.keys().map(|&v| positions[v]).collect(),
-        edges,
-    }
+    GraphParts { nodes: ids.keys().map(|&v| positions[v]).collect(), edges }
 }

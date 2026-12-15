@@ -24,13 +24,8 @@ pub struct CostView {
 
 impl CostView {
     pub fn new(g: &Graph) -> Self {
-        let base: Vec<f64> = (0..g.edge_count() as EdgeId)
-            .map(|e| g.base_time_s(e))
-            .collect();
-        Self {
-            current: base.clone(),
-            base,
-        }
+        let base: Vec<f64> = (0..g.edge_count() as EdgeId).map(|e| g.base_time_s(e)).collect();
+        Self { current: base.clone(), base }
     }
 
     pub fn apply(&mut self, c: &Change) -> Result<(), EngineError> {

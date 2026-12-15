@@ -1,10 +1,14 @@
 //! Deterministic routing algorithms. No I/O, threads or clock.
 
 mod changes;
+mod exact;
 mod graph;
+mod rng;
 
 pub use changes::{Change, CostView, Effect};
+pub use exact::{astar, dijkstra, travel_times, Matrix, Route};
 pub use graph::{haversine_m, EdgeId, EdgeParts, Graph, GraphError, GraphParts, NodeId};
+pub use rng::Rng;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineError {

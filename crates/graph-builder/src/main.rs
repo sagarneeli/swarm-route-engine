@@ -35,23 +35,16 @@ struct Manifest<'a> {
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let arg = |name: &str| {
-        args.iter()
-            .position(|a| a == name)
-            .and_then(|i| args.get(i + 1))
-            .map(String::as_str)
+        args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).map(String::as_str)
     };
     let usage = "usage: graph-builder --city <id> --pbf <path> --out <dir> [--cities <path>]";
     let (id, pbf, out) = match (arg("--city"), arg("--pbf"), arg("--out")) {
         (Some(id), Some(pbf), Some(out)) => (id, Path::new(pbf), PathBuf::from(out)),
         _ => return Err(usage.into()),
     };
-    let cities: Vec<City> = serde_json::from_slice(&std::fs::read(
-        arg("--cities").unwrap_or("data/cities.json"),
-    )?)?;
-    let city = cities
-        .iter()
-        .find(|c| c.id == id)
-        .ok_or_else(|| format!("unknown city {id}"))?;
+    let cities: Vec<City> =
+        serde_json::from_slice(&std::fs::read(arg("--cities").unwrap_or("data/cities.json"))?)?;
+    let city = cities.iter().find(|c| c.id == id).ok_or_else(|| format!("unknown city {id}"))?;
 
     let (map, extract_date) = read(pbf, city.bbox)?;
     let graph = Graph::from_parts(build(&map))?;
@@ -64,10 +57,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         extract_date,
         nodes: graph.node_count(),
         edges: graph.edge_count(),
-        sha256: Sha256::digest(&bytes)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect(),
+        sha256: Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect(),
     };
     std::fs::create_dir_all(&out)?;
     std::fs::write(out.join(format!("{id}.graph")), &bytes)?;
@@ -100,10 +90,7 @@ fn read(
                 Element::Way(w) => {
                     let way = Way {
                         nodes: w.refs().collect(),
-                        tags: w
-                            .tags()
-                            .map(|(k, v)| (k.to_owned(), v.to_owned()))
-                            .collect(),
+                        tags: w.tags().map(|(k, v)| (k.to_owned(), v.to_owned())).collect(),
                     };
                     if way.is_drivable() && way.nodes.iter().any(|id| map.nodes.contains_key(id)) {
                         map.ways.push(way);
@@ -127,10 +114,7 @@ fn date_from_unix(seconds: i64) -> String {
     let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
     let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
     let mp = (5 * doy + 2) / 153;
-    let (day, month) = (
-        doy - (153 * mp + 2) / 5 + 1,
-        if mp < 10 { mp + 3 } else { mp - 9 },
-    );
+    let (day, month) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
     let year = yoe + era * 400 + i64::from(month <= 2);
     format!("{year:04}-{month:02}-{day:02}")
 }

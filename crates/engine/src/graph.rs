@@ -96,10 +96,7 @@ impl Graph {
             first_out,
             edges.iter().map(|e| e.head).collect(),
             edges.iter().map(|e| e.time_s).collect(),
-            edges
-                .iter()
-                .map(|e| e.street.as_ref().map_or(NONE, |s| ids[s]))
-                .collect(),
+            edges.iter().map(|e| e.street.as_ref().map_or(NONE, |s| ids[s])).collect(),
             ids.into_keys().collect(),
             first_shape,
             shapes,
@@ -131,31 +128,15 @@ impl Graph {
                 && offsets.windows(2).all(|w| w[0] <= w[1])
         };
         check(
-            nodes
-                .iter()
-                .all(|[lon, lat]| lon.abs() <= 180.0 && lat.abs() <= 90.0),
+            nodes.iter().all(|[lon, lat]| lon.abs() <= 180.0 && lat.abs() <= 90.0),
             "node position",
         )?;
         check(offsets_ok(&first_out, head.len()), "road index")?;
-        check(
-            head.iter().all(|&h| (h as usize) < nodes.len()),
-            "road ends at an unknown node",
-        )?;
-        check(
-            time_s.iter().all(|t| t.is_finite() && *t > 0.0),
-            "travel time",
-        )?;
-        check(
-            street
-                .iter()
-                .all(|&s| s == NONE || (s as usize) < streets.len()),
-            "street name",
-        )?;
+        check(head.iter().all(|&h| (h as usize) < nodes.len()), "road ends at an unknown node")?;
+        check(time_s.iter().all(|t| t.is_finite() && *t > 0.0), "travel time")?;
+        check(street.iter().all(|&s| s == NONE || (s as usize) < streets.len()), "street name")?;
         check(offsets_ok(&first_shape, shapes.len()), "shape index")?;
-        check(
-            shapes.iter().flatten().all(|v| v.is_finite()),
-            "shape point",
-        )?;
+        check(shapes.iter().flatten().all(|v| v.is_finite()), "shape point")?;
 
         let mut g = Graph {
             reverse: vec![NONE; head.len()],
@@ -226,18 +207,10 @@ impl Graph {
         let u32s = |out: &mut Vec<u8>, values: &[u32]| {
             values.iter().for_each(|v| out.extend(v.to_le_bytes()));
         };
-        let counts = [
-            self.nodes.len(),
-            self.head.len(),
-            self.streets.len(),
-            self.shapes.len(),
-        ];
+        let counts = [self.nodes.len(), self.head.len(), self.streets.len(), self.shapes.len()];
         u32s(&mut out, &[VERSION]);
         u32s(&mut out, &counts.map(|n| n as u32));
-        self.nodes
-            .iter()
-            .flatten()
-            .for_each(|v| out.extend(v.to_le_bytes()));
+        self.nodes.iter().flatten().for_each(|v| out.extend(v.to_le_bytes()));
         u32s(&mut out, &self.first_out);
         u32s(&mut out, &self.head);
         self.time_s.iter().for_each(|v| out.extend(v.to_le_bytes()));
@@ -247,10 +220,7 @@ impl Graph {
             out.extend(s.as_bytes());
         }
         u32s(&mut out, &self.first_shape);
-        self.shapes
-            .iter()
-            .flatten()
-            .for_each(|v| out.extend(v.to_le_bytes()));
+        self.shapes.iter().flatten().for_each(|v| out.extend(v.to_le_bytes()));
         out
     }
 
@@ -271,6 +241,10 @@ impl Graph {
         self.first_out[n as usize]..self.first_out[n as usize + 1]
     }
 
+    pub fn tail(&self, e: EdgeId) -> NodeId {
+        self.first_out.partition_point(|&first| first <= e) as NodeId - 1
+    }
+
     pub fn head(&self, e: EdgeId) -> NodeId {
         self.head[e as usize]
     }
@@ -285,9 +259,7 @@ impl Graph {
     }
 
     pub fn street(&self, e: EdgeId) -> Option<&str> {
-        self.streets
-            .get(self.street[e as usize] as usize)
-            .map(String::as_str)
+        self.streets.get(self.street[e as usize] as usize).map(String::as_str)
     }
 
     pub fn shape(&self, e: EdgeId) -> &[[f32; 2]] {
@@ -354,9 +326,7 @@ impl<'a> Reader<'a> {
         count: u32,
         read: impl Fn([u8; N]) -> T,
     ) -> Result<Vec<T>, GraphError> {
-        let len = (count as usize)
-            .checked_mul(N)
-            .ok_or(GraphError::Damaged("count"))?;
+        let len = (count as usize).checked_mul(N).ok_or(GraphError::Damaged("count"))?;
         let bytes = self.take(len)?;
         Ok(bytes.as_chunks::<N>().0.iter().map(|c| read(*c)).collect())
     }
