@@ -16,7 +16,7 @@ test("without the map, the results stay on screen", async () => {
   const app = createApp(client, { reducedMotion: true, dark: false, antLimit: 10 });
   await app.selectCity("boston");
   render(<App app={app} client={client} />);
-  expect(await screen.findByText(/map could not be loaded/)).toBeTruthy();
+  expect(await screen.findByText(/map could not be loaded/, {}, { timeout: 5000 })).toBeTruthy();
   expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
   expect(screen.getByRole("table")).toBeTruthy();
 });

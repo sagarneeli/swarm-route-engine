@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { EngineClient } from "../engine/client";
 import { LAP_MS, useApp, type App, type Slowdown, type State, type Tool } from "../state/store";
 import { bestResult, roadStates } from "../state/summary";
-import { cityOf, type Effect, type Frame, type LonLat, type Roads, type Trip } from "../types";
+import { cityOf, type Effect, type Frame, type LonLat, type Trip } from "../types";
 import { Collar } from "./Collar";
 import { joinRoads, nearestRoad, roadShape, strongRoads } from "./layers";
 import { emberAt, PALETTES } from "./palette";
@@ -126,19 +126,6 @@ export function MapView({ app, client }: { app: App; client: EngineClient }) {
   );
 }
 
-const packed = new WeakMap<Roads, object>();
-/** The same object every frame, so the map uploads a city only once. */
-function streetData(roads: Roads) {
-  const { positions, starts } = roads.drawn;
-  const data = packed.get(roads) ?? {
-    length: starts.length - 1,
-    startIndices: starts,
-    attributes: { getPath: { value: positions, size: 2 } },
-  };
-  packed.set(roads, data);
-  return data as never;
-}
-
 function middleOf(shape: Float32Array): [number, number] {
   const p = Math.floor((shape.length / 2 - 1) / 2) * 2;
   return [(shape[p] + shape[p + 2]) / 2, (shape[p + 1] + shape[p + 3]) / 2];
@@ -155,7 +142,13 @@ function around(points: LonLat[]): [number, number, number, number] {
 
 /** Draws outside React, so animation never causes a render. */
 function draw(container: HTMLDivElement, app: App, client: EngineClient) {
-  if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL is unavailable");
+  const gl = document.createElement("canvas").getContext("webgl2");
+  if (!gl) throw new Error("WebGL is unavailable");
+  // Without a graphics card, every moving ant costs seconds. Trails and routes still update each lap.
+  const software = /swiftshader|llvmpipe|basic render/i.test(
+    String(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)),
+  );
+  const still = app.options.reducedMotion || software;
   const first = app.get();
   let shown: Partial<State> = {};
   let heat: ReturnType<typeof strongRoads> = [];
@@ -178,7 +171,7 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   let moved = false;
   const map = new Map({
     container,
-    style: mapStyle(first.theme),
+    style: mapStyle(first.theme, first.info?.roads.drawn ?? null),
     bounds,
     fitBoundsOptions: { padding: padding() },
     attributionControl: false,
@@ -205,17 +198,6 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
     const changed = [...roadStates(scenario.changes, history.length)];
     const hover = hovered !== null && (tool === "close" || tool === "slow") ? [hovered] : [];
     return [
-      new PathLayer({
-        ...line,
-        ...below,
-        id: `streets-${info.id}`,
-        data: streetData(roads),
-        getColor: p.street,
-        getWidth: 7,
-        widthMinPixels: 0.7,
-        widthMaxPixels: 6,
-        updateTriggers: { getColor: theme },
-      }),
       new PathLayer<{ road: number; heat: number }>({
         ...line,
         ...below,
@@ -231,7 +213,7 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         ...line,
         ...below,
         id: "ants",
-        data: app.options.reducedMotion ? [] : trips,
+        data: still ? [] : trips,
         getPath: (d) => d.path as never,
         getTimestamps: (d) => d.times,
         getColor: p.ant,
@@ -328,7 +310,7 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
     if (all.length > ready) {
       ready += 1;
       schedule();
-    } else if (lap < 1 && trips.length && !app.options.reducedMotion) schedule();
+    } else if (lap < 1 && trips.length && !still) schedule();
   }
   const schedule = () => {
     next ||= requestAnimationFrame(paint);
@@ -350,7 +332,10 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
 
   function sync() {
     const state = app.get();
-    if (state.theme !== (shown.theme ?? first.theme)) map.setStyle(mapStyle(state.theme));
+    const was = { ...first, ...shown };
+    if (state.theme !== was.theme || state.info !== was.info) {
+      map.setStyle(mapStyle(state.theme, state.info?.roads.drawn ?? null));
+    }
     if (state.run !== shown.run) {
       heat = [];
       trips = [];
@@ -362,7 +347,7 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
     }
     // The instructions appear or leave with the tool, once React has drawn them.
     if (state.tool !== (shown.tool ?? "pan")) requestAnimationFrame(fit);
-    shown = { ...shown, theme: state.theme, run: state.run, tool: state.tool };
+    shown = { ...shown, theme: state.theme, info: state.info, run: state.run, tool: state.tool };
     schedule();
   }
 
