@@ -86,6 +86,8 @@ fn answer(
             }
         };
         let ids = facts.describe(&scenario, &report);
+        let ants = report.results.iter().find(|r| r.algorithm == Algorithm::AntsWarm);
+        let full = ants.and_then(|r| r.cost_s);
         yield step("scenario", label, &ids, true);
 
         // 2. Shorter runs that compare settings.
@@ -135,7 +137,7 @@ fn answer(
                 }
             }
             if let (Some((before, a)), Some((after, settings, b))) = (baseline, best) {
-                if after < before - 1e-6 {
+                if worth_proposing(full, before, after) {
                     // Only the three tuned values change; the visitor keeps their run length.
                     let settings =
                         AcoSettings { iterations: scenario.settings.iterations, ..settings };
@@ -225,6 +227,11 @@ fn grid(base: &AcoSettings) -> impl Iterator<Item = AcoSettings> {
             [0.1, 0.3].map(|evaporation| AcoSettings { alpha, beta, evaporation, ..base })
         })
     })
+}
+
+/// New settings must win the like-for-like short test and also beat the full run.
+fn worth_proposing(full: Option<f64>, before: f64, after: f64) -> bool {
+    after < before - 1e-6 && full.is_none_or(|f| after < f - 1e-6)
 }
 
 fn describe(s: &AcoSettings) -> String {
@@ -341,9 +348,22 @@ fn computed(facts: &[Fact], better: Option<&[String]>) -> Vec<String> {
         Some(ids) => out.extend(facts.iter().filter(|f| ids.contains(&f.id)).map(cite)),
         None if facts.iter().any(|f| trial(&f)) => {
             let ids: String = facts.iter().filter(trial).map(|f| format!("[{}]", f.id)).collect();
-            out.push(format!("None of the other settings tested did better than yours {ids}."));
+            out.push(format!("No other settings tested beat the result of your full run {ids}."));
         }
         None => {}
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::worth_proposing;
+
+    #[test]
+    fn proposals_must_beat_the_full_run_too() {
+        assert!(worth_proposing(Some(381.2), 383.6, 371.4));
+        assert!(!worth_proposing(Some(2933.9), 3019.6, 2933.9), "already the best result");
+        assert!(!worth_proposing(Some(381.2), 371.4, 371.4));
+        assert!(worth_proposing(None, 383.6, 371.4), "the full run found nothing");
+    }
 }

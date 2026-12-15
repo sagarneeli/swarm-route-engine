@@ -23,7 +23,10 @@ fn main() -> Result<(), Failure> {
     let model = (!key.is_empty()).then(|| ModelConfig {
         url: setting("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         key,
-        model: setting("OPENROUTER_MODEL", "openrouter/free"),
+        models: setting("OPENROUTER_MODEL", "meta/muse-ember-1.1:free,google/gemma-4-31b-it:free")
+            .split(',')
+            .map(|m| m.trim().to_owned())
+            .collect(),
     });
     let config = Config {
         graphs_dir: setting("GRAPHS_DIR", "data/graphs").into(),
