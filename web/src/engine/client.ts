@@ -1,4 +1,4 @@
-import type { CityId, CityInfo, Frame, LonLat, Scenario } from "../types";
+import type { CityId, CityInfo, Frame, LonLat, RunReport, Scenario, Street } from "../types";
 import type { Exact, Reply, Request, RoadChange } from "./host";
 
 export interface Port {
@@ -14,6 +14,8 @@ export function createClient(port: Port) {
   let runId = 0;
   const loads = new Map<number, { done: (info: CityInfo) => void; fail: (e: Error) => void }>();
   const searches = new Map<number, (node: number | null) => void>();
+  const lookups = new Map<number, (streets: Street[]) => void>();
+  const comparisons = new Set<(r: RunReport) => void>();
   const frames = new Set<(f: Frame) => void>();
   const exacts = new Set<(e: Exact) => void>();
   const errors = new Set<(message: string) => void>();
@@ -36,6 +38,12 @@ export function createClient(port: Port) {
       case "nearest":
         searches.get(m.id)?.(m.node);
         return void searches.delete(m.id);
+      case "streets":
+        lookups.get(m.id)?.(m.streets);
+        return void lookups.delete(m.id);
+      case "comparison":
+        if (m.runId === runId) comparisons.forEach((f) => f(m.report));
+        return;
       case "frame":
         if (m.frame.runId === runId) frames.forEach((f) => f(m.frame));
         return;
@@ -65,7 +73,16 @@ export function createClient(port: Port) {
     resume: () => send({ type: "resume" }),
     stepOnce: () => send({ type: "step" }),
     setPace: (ms: number) => send({ type: "pace", ms }),
-    applyChange: (change: RoadChange) => send({ type: "change", change }),
+    /** Changes roads together, before the next lap. */
+    applyChanges: (changes: RoadChange[]) => send({ type: "change", changes }),
+    setLaps: (count: number) => send({ type: "laps", count }),
+    findStreets(query: string): Promise<Street[]> {
+      const id = ++ids;
+      return new Promise((done) => {
+        lookups.set(id, done);
+        send({ type: "streets", id, query });
+      });
+    },
     nearest(point: LonLat): Promise<number | null> {
       const id = ++ids;
       return new Promise((done) => {
@@ -75,6 +92,8 @@ export function createClient(port: Port) {
     },
     onFrame: (f: (frame: Frame) => void) => listen(frames, f),
     onExact: (f: (exact: Exact) => void) => listen(exacts, f),
+    /** Trail kept against trail cleared, once a run with mid-run changes ends. */
+    onComparison: (f: (report: RunReport) => void) => listen(comparisons, f),
     onError: (f: (message: string) => void) => listen(errors, f),
   };
 }

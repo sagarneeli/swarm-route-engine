@@ -1,14 +1,14 @@
 import { expect, test, vi } from "vitest";
 import demos from "../../../data/demos.json";
 import { connect } from "../test/harness";
-import type { Frame, Scenario } from "../types";
+import { MANIFESTS, type Frame, type RunReport, type Scenario } from "../types";
 import { createClient, type Port } from "./client";
 
 const settings = { ants: 20, iterations: 3, alpha: 1, beta: 4, evaporation: 0.1, seed: 1 };
 const boston = {
   city: "boston",
-  graphHash: demos.boston.graphHash,
-  mode: demos.boston.route,
+  graphHash: MANIFESTS.boston.sha256,
+  mode: demos.boston.route.mode,
   settings,
   changes: [],
 } as Scenario;
@@ -16,7 +16,7 @@ const boston = {
 test("steps the real engine and stops at the last iteration", async () => {
   const { client } = connect();
   const info = await client.loadCity("boston");
-  expect(info.hash).toBe(demos.boston.graphHash);
+  expect(info.hash).toBe(MANIFESTS.boston.sha256);
   expect(info.roads.streets.length).toBeLessThan(info.roads.starts.length - 1);
 
   const frames: Frame[] = [];
@@ -42,7 +42,7 @@ test("a road change gives a new exact answer", async () => {
   });
   client.start(boston);
   await vi.waitFor(() => expect(reports).toHaveLength(1));
-  client.applyChange({ edge: edges[0][10], effect: "blocked" });
+  client.applyChanges([{ edge: edges[0][10], effect: "blocked" }]);
   await vi.waitFor(() => expect(reports).toHaveLength(2));
   expect(reports[1]).toBeGreaterThan(reports[0]!);
   expect(edges[1]).not.toContain(edges[0][10]);
@@ -68,4 +68,29 @@ test("drops frames from an old runId after city switch", async () => {
   await load("london");
   reply({ type: "frame", frame: { runId } });
   expect(seen).toEqual([runId]);
+});
+
+test("a change tagged for later arrives on time, and the finished run is compared", async () => {
+  const { client } = connect();
+  await client.loadCity("boston");
+  const lap: number[] = [];
+  const exact: { lap: number; cost: number | null }[] = [];
+  let compared: RunReport | null = null;
+  let last: Frame | null = null;
+  client.onFrame((f) => {
+    lap.push(f.stats.iteration);
+    last = f;
+  });
+  client.onExact((e) => exact.push({ lap: lap.length, cost: e.report.results[0].costS }));
+  client.onComparison((r) => (compared = r));
+  client.setPace(0);
+  const { mode, changes } = demos.boston.roadblock;
+  const late = changes.map((c) => ({ ...c, iteration: 3 }));
+  client.start({ ...boston, mode, settings: { ...settings, iterations: 5 }, changes: late } as Scenario);
+  client.resume();
+  await vi.waitFor(() => expect(compared).not.toBeNull());
+  expect(exact.map((e) => e.lap)).toEqual([0, 2]);
+  expect(exact[1].cost).toBeGreaterThan(exact[0].cost!);
+  const kept = compared!.results.find((r) => r.algorithm === "antsWarm")!;
+  expect(kept.costS).toBe(last!.best.costS);
 });

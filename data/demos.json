@@ -1,42 +1,232 @@
 {
-  "boston": {
-    "graphHash": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b",
-    "route": {
-      "type": "route",
-      "from": 4474,
-      "to": 3496
-    }
+ "boston": {
+  "route": {
+   "mode": {
+    "type": "route",
+    "from": 4474,
+    "to": 3496
+   },
+   "changes": []
   },
-  "manhattan": {
-    "graphHash": "374754678093ac07bf119af440b29665cc85b8dd7b62862813d47f20fd93ec78",
-    "route": {
-      "type": "route",
-      "from": 842,
-      "to": 2187
+  "roadblock": {
+   "mode": {
+    "type": "route",
+    "from": 2432,
+    "to": 3214
+   },
+   "changes": [
+    {
+     "iteration": 31,
+     "edge": 13526,
+     "effect": "blocked"
     }
+   ]
   },
-  "san-francisco": {
-    "graphHash": "a3223d9b4afc94d3a471c0e0a344449fa84efa1279340a3ef9c406b7985fddd6",
-    "route": {
-      "type": "route",
-      "from": 8070,
-      "to": 1907
-    }
-  },
-  "london": {
-    "graphHash": "9d3011d51fce68af57cb063cfec31708892274348db70b8528e6a7d645e15132",
-    "route": {
-      "type": "route",
-      "from": 8262,
-      "to": 5310
-    }
-  },
-  "bengaluru": {
-    "graphHash": "47981214ae2f356d068c2a6de9c7ea5d1433e49503107bb6c1921a12afdb8c49",
-    "route": {
-      "type": "route",
-      "from": 6545,
-      "to": 5114
-    }
+  "deliveries": {
+   "mode": {
+    "type": "deliveries",
+    "start": 3426,
+    "stops": [
+     429,
+     3042,
+     6200,
+     4036,
+     3486,
+     5065,
+     4611,
+     1042,
+     6289,
+     3991
+    ],
+    "returnToStart": true
+   },
+   "changes": []
   }
+ },
+ "manhattan": {
+  "route": {
+   "mode": {
+    "type": "route",
+    "from": 1005,
+    "to": 4145
+   },
+   "changes": []
+  },
+  "roadblock": {
+   "mode": {
+    "type": "route",
+    "from": 1005,
+    "to": 4145
+   },
+   "changes": [
+    {
+     "iteration": 31,
+     "edge": 2499,
+     "effect": "blocked"
+    }
+   ]
+  },
+  "deliveries": {
+   "mode": {
+    "type": "deliveries",
+    "start": 396,
+    "stops": [
+     1668,
+     3597,
+     4396,
+     3669,
+     921,
+     3772,
+     3408,
+     4394,
+     4145,
+     902
+    ],
+    "returnToStart": true
+   },
+   "changes": []
+  }
+ },
+ "san-francisco": {
+  "route": {
+   "mode": {
+    "type": "route",
+    "from": 2085,
+    "to": 3247
+   },
+   "changes": []
+  },
+  "roadblock": {
+   "mode": {
+    "type": "route",
+    "from": 2085,
+    "to": 3247
+   },
+   "changes": [
+    {
+     "iteration": 31,
+     "edge": 3633,
+     "effect": "blocked"
+    },
+    {
+     "iteration": 31,
+     "edge": 3630,
+     "effect": "blocked"
+    }
+   ]
+  },
+  "deliveries": {
+   "mode": {
+    "type": "deliveries",
+    "start": 5358,
+    "stops": [
+     766,
+     6477,
+     7050,
+     2235,
+     1270,
+     4267,
+     8181,
+     3101,
+     3732,
+     120
+    ],
+    "returnToStart": true
+   },
+   "changes": []
+  }
+ },
+ "london": {
+  "route": {
+   "mode": {
+    "type": "route",
+    "from": 7476,
+    "to": 1766
+   },
+   "changes": []
+  },
+  "roadblock": {
+   "mode": {
+    "type": "route",
+    "from": 7476,
+    "to": 1766
+   },
+   "changes": [
+    {
+     "iteration": 31,
+     "edge": 16313,
+     "effect": "blocked"
+    },
+    {
+     "iteration": 31,
+     "edge": 6511,
+     "effect": "blocked"
+    }
+   ]
+  },
+  "deliveries": {
+   "mode": {
+    "type": "deliveries",
+    "start": 1177,
+    "stops": [
+     3634,
+     4448,
+     6465,
+     283,
+     3518,
+     3806,
+     709,
+     6000,
+     6531,
+     2070
+    ],
+    "returnToStart": true
+   },
+   "changes": []
+  }
+ },
+ "bengaluru": {
+  "route": {
+   "mode": {
+    "type": "route",
+    "from": 1878,
+    "to": 5216
+   },
+   "changes": []
+  },
+  "roadblock": {
+   "mode": {
+    "type": "route",
+    "from": 1878,
+    "to": 5216
+   },
+   "changes": [
+    {
+     "iteration": 31,
+     "edge": 19791,
+     "effect": "blocked"
+    }
+   ]
+  },
+  "deliveries": {
+   "mode": {
+    "type": "deliveries",
+    "start": 3533,
+    "stops": [
+     5100,
+     7410,
+     6746,
+     1525,
+     9200,
+     5838,
+     5012,
+     3851,
+     268,
+     6241
+    ],
+    "returnToStart": true
+   },
+   "changes": []
+  }
+ }
 }

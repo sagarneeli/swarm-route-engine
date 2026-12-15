@@ -12,6 +12,8 @@ interface Palette {
   route: Rgb;
   casing: Rgb;
   exact: Rgb;
+  /** Closed and slowed roads. */
+  mark: Rgb;
   ant: Rgb;
 }
 
@@ -26,7 +28,8 @@ export const PALETTES: Record<"light" | "dark", Palette> = {
     ember: [[238, 178, 128], [224, 98, 32], [158, 40, 10]],
     route: [158, 40, 10],
     casing: [250, 247, 239],
-    exact: [0, 92, 128],
+    exact: [0, 103, 155],
+    mark: [28, 36, 39],
     ant: [74, 18, 4],
   },
   dark: {
@@ -40,6 +43,7 @@ export const PALETTES: Record<"light" | "dark", Palette> = {
     route: [255, 190, 102],
     casing: [16, 20, 22],
     exact: [104, 212, 236],
+    mark: [236, 232, 220],
     ant: [255, 244, 220],
   },
 };

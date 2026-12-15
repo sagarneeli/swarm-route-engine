@@ -4,7 +4,9 @@ import type { EngineClient } from "./engine/client";
 import { MapView } from "./map/MapView";
 import { CityPicker } from "./panels/CityPicker";
 import { Controls } from "./panels/Controls";
-import { Results } from "./panels/Results";
+import { Panel } from "./panels/Panel";
+import { Scenarios } from "./panels/Scenarios";
+import { encodeLink } from "./state/link";
 import { useApp, type App as AppStore } from "./state/store";
 
 export function App({ app, client }: { app: AppStore; client: EngineClient }) {
@@ -15,11 +17,19 @@ export function App({ app, client }: { app: AppStore; client: EngineClient }) {
     document.documentElement.dataset.theme = state.theme;
   }, [state.theme]);
 
+  // The address always replays what is on screen, so refresh and bookmarks work.
+  useEffect(() => {
+    if (!state.scenario) return;
+    const link = encodeLink(state.scenario);
+    history.replaceState(null, "", link ? `#${link}` : location.pathname);
+  }, [state.scenario]);
+
   return (
     <div className="app">
       <header>
         <h1>Swarm Route Engine</h1>
         <CityPicker city={state.city} loading={state.loading} onSelect={app.selectCity} />
+        <Scenarios demo={state.demo} disabled={!state.info} onSelect={app.chooseDemo} />
         <button className="icon" aria-label={`Use ${other} theme`} onClick={() => app.setTheme(other)}>
           {other === "dark" ? <Moon /> : <Sun />}
         </button>
@@ -45,7 +55,7 @@ export function App({ app, client }: { app: AppStore; client: EngineClient }) {
         >
           {open ? <ChevronDown /> : <ChevronUp />}
         </button>
-        <Results state={state} />
+        <Panel app={app} />
       </aside>
     </div>
   );

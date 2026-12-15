@@ -9,7 +9,7 @@ interface Props {
 /** A native menu: typing a name jumps to it, and phones show their own picker. */
 export function CityPicker({ city, loading, onSelect }: Props) {
   return (
-    <div className="city-picker">
+    <div className="picker">
       <label htmlFor="city">City</label>
       <select
         id="city"

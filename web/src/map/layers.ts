@@ -1,4 +1,4 @@
-import type { Roads } from "../types";
+import type { LonLat, Roads } from "../types";
 
 /** The engine never lets pheromone fall below this. */
 const FLOOR = 0.002;
@@ -58,4 +58,35 @@ export function strongRoads(pheromone: Float32Array) {
     if (heat > VISIBLE) found.push({ road, heat: Math.min(1, Math.sqrt(heat)) });
   });
   return found.sort((a, b) => a.heat - b.heat);
+}
+
+const METERS_PER_DEGREE = 111_195;
+
+/** The street closest to a place, or null if none is within reach. */
+export function nearestRoad(roads: Roads, [lon, lat]: LonLat, reach: number): number | null {
+  const squeeze = Math.cos((lat * Math.PI) / 180);
+  let best = reach / METERS_PER_DEGREE;
+  let found: number | null = null;
+  for (const road of roads.streets) {
+    const shape = roadShape(roads, road);
+    for (let p = 0; p + 3 < shape.length; p += 2) {
+      const [ax, ay] = [(shape[p] - lon) * squeeze, shape[p + 1] - lat];
+      const [bx, by] = [(shape[p + 2] - lon) * squeeze, shape[p + 3] - lat];
+      const [dx, dy] = [bx - ax, by - ay];
+      const along = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      const distance = Math.hypot(ax + along * dx, ay + along * dy);
+      if (distance < best) [best, found] = [distance, road];
+    }
+  }
+  return found;
+}
+
+const HEADINGS = ["northbound", "eastbound", "southbound", "westbound"];
+
+export function heading(roads: Roads, road: number): string {
+  const shape = roadShape(roads, road);
+  const [x, y] = [shape.length - 2, shape.length - 1];
+  const east = (shape[x] - shape[0]) * Math.cos((shape[1] * Math.PI) / 180);
+  const angle = Math.atan2(east, shape[y] - shape[1]);
+  return HEADINGS[(Math.round(angle / (Math.PI / 2)) + 4) % 4];
 }

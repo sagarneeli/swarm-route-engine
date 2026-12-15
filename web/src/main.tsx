@@ -17,7 +17,9 @@ const app = createApp(client, {
   dark: matches("(prefers-color-scheme: dark)"),
   antLimit: matches("(pointer: coarse)") ? 75 : 200,
 });
-void app.selectCity("boston");
+void app.open(location.hash);
+// Another shared link can arrive while the page is open.
+window.addEventListener("hashchange", () => void app.open(location.hash));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

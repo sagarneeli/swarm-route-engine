@@ -6,5 +6,5 @@ export default defineConfig({
   // City data lives beside the web folder.
   server: { fs: { allow: [".."] } },
   worker: { format: "es" },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", setupFiles: "src/test/setup.ts", include: ["src/**/*.test.{ts,tsx}"] },
 });

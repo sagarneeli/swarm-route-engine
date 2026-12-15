@@ -1,4 +1,4 @@
-import type { Change, CityId, CityInfo, Frame, LonLat, RunReport, Scenario } from "../types";
+import type { Change, CityId, CityInfo, Frame, LonLat, Roads, RunReport, Scenario, Street } from "../types";
 import type { Engine } from "./pkg/engine_wasm.js";
 
 /** Points farther than this from a street are rejected. */
@@ -9,8 +9,10 @@ export type RoadChange = Pick<Change, "edge" | "effect">;
 export type Request =
   | { type: "load"; id: number; city: CityId }
   | { type: "start"; runId: number; scenario: Scenario; antLimit: number }
-  | { type: "change"; change: RoadChange }
+  | { type: "change"; changes: RoadChange[] }
+  | { type: "laps"; count: number }
   | { type: "nearest"; id: number; point: LonLat }
+  | { type: "streets"; id: number; query: string }
   | { type: "pace"; ms: number }
   | { type: "pause" | "resume" | "step" };
 
@@ -19,14 +21,20 @@ export interface Exact {
   report: RunReport;
   /** Positions of the chosen points, start first. */
   points: LonLat[];
-  /** The log entry, when a road change caused this answer. */
-  change: Change | null;
+  /** A street at each point, where one is named. */
+  pointNames: (string | null)[];
+  /** Names of every changed road. */
+  roadNames: [road: number, name: string | null][];
+  /** New log entries, when a visitor's road change caused this answer. */
+  added: Change[];
 }
 
 export type Reply =
   | { type: "loaded"; id: number; info: CityInfo }
   | { type: "failed"; id: number }
   | { type: "nearest"; id: number; node: number | null }
+  | { type: "streets"; id: number; streets: Street[] }
+  | { type: "comparison"; runId: number; report: RunReport }
   | { type: "frame"; frame: Frame }
   | { type: "exact"; exact: Exact }
   | { type: "error"; message: string };
@@ -36,8 +44,17 @@ type Post = (reply: Reply, transfer?: Transferable[]) => void;
 /** Owns the engine. Runs in a worker, or directly in tests. */
 export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) {
   let engine: Engine | null = null;
+  let shapes: Pick<Roads, "positions" | "starts"> | null = null;
   let latestLoad = 0;
-  let run: { id: number; scenario: Scenario; antLimit: number; done: number } | null = null;
+  let run: {
+    id: number;
+    scenario: Scenario;
+    antLimit: number;
+    /** Laps finished. */
+    done: number;
+    /** Changes whose exact answer was already sent. */
+    announced: Set<Change>;
+  } | null = null;
   let running = false;
   let pace = 900;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -58,8 +75,10 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
       engine?.free();
       engine = next;
       const info = describe(next, city);
-      const { positions, starts, streets } = info.roads;
-      post({ type: "loaded", id, info }, [positions.buffer, starts.buffer, streets.buffer]);
+      const { positions, starts, streets, reverse } = info.roads;
+      // Sending a buffer empties it here, so keep a copy for naming points.
+      shapes = { positions: positions.slice(), starts: starts.slice() };
+      post({ type: "loaded", id, info }, [positions.buffer, starts.buffer, streets.buffer, reverse.buffer]);
     } catch (e) {
       console.error(e);
       post({ type: "failed", id });
@@ -69,6 +88,11 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
   function step() {
     if (!engine || !run || run.done >= run.scenario.settings.iterations) return stop();
     const began = performance.now();
+    const { changes, settings } = run.scenario;
+    // Roads that change on this lap also change the exact answer.
+    if (run.done > 0 && changes.some((c) => c.iteration === run!.done + 1 && !run!.announced.has(c))) {
+      sendExact([]);
+    }
     const stats = JSON.parse(engine.step());
     run.done = stats.iteration;
     const frame: Frame = {
@@ -79,16 +103,41 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
       antPaths: engine.antPaths(run.antLimit),
     };
     post({ type: "frame", frame }, [frame.pheromone.buffer, frame.antPaths.buffer]);
-    if (running) timer = setTimeout(step, Math.max(0, pace - (performance.now() - began)));
+    if (run.done >= settings.iterations) {
+      stop();
+      // With no mid-run change, both kinds of ants would do the same thing.
+      if (changes.some((c) => c.iteration > 1)) {
+        post({ type: "comparison", runId: run.id, report: JSON.parse(engine.run(JSON.stringify(run.scenario))) });
+      }
+    } else if (running) {
+      timer = setTimeout(step, Math.max(0, pace - (performance.now() - began)));
+    }
   }
 
-  function sendExact(change: Change | null) {
+  /** The name of a street leaving this point. */
+  function nameAt([lon, lat]: LonLat): string | null {
+    const { positions, starts } = shapes!;
+    const [x, y] = [Math.fround(lon), Math.fround(lat)];
+    for (let e = 0; e < starts.length - 1; e++) {
+      if (positions[starts[e] * 2] !== x || positions[starts[e] * 2 + 1] !== y) continue;
+      const name = engine!.streetName(e);
+      if (name) return name;
+    }
+    return null;
+  }
+
+  function sendExact(added: Change[]) {
     if (!engine || !run) return;
     const { mode } = run.scenario;
     const nodes = mode.type === "route" ? [mode.from, mode.to] : [mode.start, ...mode.stops];
     const points = nodes.map((n) => [...engine!.position(n)!] as LonLat);
     const report: RunReport = JSON.parse(engine.exact());
-    post({ type: "exact", exact: { runId: run.id, report, points, change } });
+    const roads = new Set(run.scenario.changes.map((c) => c.edge));
+    const roadNames = [...roads].map((e): [number, string | null] => [e, engine!.streetName(e) ?? null]);
+    post({
+      type: "exact",
+      exact: { runId: run.id, report, points, pointNames: points.map(nameAt), roadNames, added },
+    });
   }
 
   function handle(m: Request) {
@@ -98,10 +147,21 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
       case "start":
         stop();
         engine!.start(JSON.stringify(m.scenario));
-        run = { id: m.runId, scenario: m.scenario, antLimit: m.antLimit, done: 0 };
-        return sendExact(null);
-      case "change":
-        return sendExact(JSON.parse(engine!.applyChange(JSON.stringify(m.change))));
+        run = { id: m.runId, scenario: m.scenario, antLimit: m.antLimit, done: 0, announced: new Set() };
+        return sendExact([]);
+      case "change": {
+        const added = m.changes.map((c): Change => JSON.parse(engine!.applyChange(JSON.stringify(c))));
+        run!.scenario = { ...run!.scenario, changes: insertChanges(run!.scenario.changes, added) };
+        added.forEach((c) => run!.announced.add(c));
+        return sendExact(added);
+      }
+      case "laps": {
+        const { scenario } = run!;
+        run!.scenario = { ...scenario, settings: { ...scenario.settings, iterations: m.count } };
+        return;
+      }
+      case "streets":
+        return post({ type: "streets", id: m.id, streets: JSON.parse(engine!.streets(m.query)) });
       case "nearest": {
         const node = engine?.nearest(...m.point, SNAP_METERS) ?? null;
         return post({ type: "nearest", id: m.id, node });
@@ -131,14 +191,19 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
   };
 }
 
+/** Adds entries after any that happen on the same lap, as the engine does. */
+export function insertChanges(log: Change[], added: Change[]): Change[] {
+  if (!added.length) return log;
+  const later = log.findIndex((c) => c.iteration > added[0].iteration);
+  const at = later < 0 ? log.length : later;
+  return [...log.slice(0, at), ...added, ...log.slice(at)];
+}
+
 function describe(engine: Engine, id: CityId): CityInfo {
   const shapes = engine.roads();
   const { positions, starts } = shapes;
   shapes.free();
-  const streets = [];
-  for (let e = 0; e < starts.length - 1; e++) {
-    const back = engine.reverse(e);
-    if (back === undefined || e < back) streets.push(e);
-  }
-  return { id, hash: engine.hash(), roads: { positions, starts, streets: Uint32Array.from(streets) } };
+  const reverse = Int32Array.from({ length: starts.length - 1 }, (_, e) => engine.reverse(e) ?? -1);
+  const streets = Uint32Array.from(reverse.keys()).filter((e) => reverse[e] < 0 || e < reverse[e]);
+  return { id, hash: engine.hash(), roads: { positions, starts, streets, reverse } };
 }

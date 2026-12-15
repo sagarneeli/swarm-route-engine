@@ -10,6 +10,18 @@ export interface City {
 }
 
 export const CITIES = cityList as unknown as City[];
+export interface Manifest {
+  city: CityId;
+  nodes: number;
+  edges: number;
+  sha256: string;
+}
+
+const files = import.meta.glob<Manifest>("../../data/graphs/*.json", { import: "default", eager: true });
+export const MANIFESTS = Object.fromEntries(
+  Object.values(files).map((m) => [m.city, m]),
+) as Record<CityId, Manifest>;
+
 export const cityOf = (id: CityId) => CITIES.find((c) => c.id === id)!;
 
 export type Mode =
@@ -53,6 +65,13 @@ export interface AlgorithmResult {
   edges: number[];
   order: number[] | null;
   work: number;
+  history?: IterationStats[];
+}
+
+export interface Street {
+  name: string;
+  edges: number[];
+  nodes: number[];
 }
 
 export interface RunReport {
@@ -66,6 +85,8 @@ export interface Roads {
   starts: Uint32Array;
   /** One road per street: two-way streets appear once. */
   streets: Uint32Array;
+  /** The same road in the other direction, or -1 if it is one-way. */
+  reverse: Int32Array;
 }
 
 export interface CityInfo {
