@@ -78,6 +78,8 @@ export interface Options {
   reducedMotion: boolean;
   dark: boolean;
   antLimit: number;
+  /** Show frame times on screen. */
+  perf?: boolean;
 }
 
 export type App = ReturnType<typeof createApp>;
@@ -117,6 +119,7 @@ export function createApp(client: EngineClient, options: Options) {
     theme: options.dark ? "dark" : "light",
     basemapFailed: false,
   };
+  let roadsChangedAt = 0;
   const listeners = new Set<() => void>();
   const set = (next: Partial<State>) => {
     state = { ...state, ...next };
@@ -133,6 +136,8 @@ export function createApp(client: EngineClient, options: Options) {
   });
   client.onExact(({ report, points, pointNames, roadNames, added }) => {
     const lap = state.history.length;
+    // Shows up in browser tools, and the browser tests hold it under 100 ms.
+    if (added.length) performance.measure?.("reroute", { start: roadsChangedAt });
     const steps = state.bestByLap.filter((b) => b.lap < lap);
     const scenario = state.scenario!;
     set({
@@ -244,6 +249,7 @@ export function createApp(client: EngineClient, options: Options) {
       });
     }
     set({ notice: null, verdict: null });
+    roadsChangedAt = performance.now();
     client.applyChanges(roads.map((edge) => ({ edge, effect })));
     if (status === "finished") client.resume();
   }

@@ -28,7 +28,8 @@ test("steps the real engine and stops at the last iteration", async () => {
   await new Promise((done) => setTimeout(done, 50));
   expect(frames.map((f) => f.stats.iteration)).toEqual([1, 2, 3]);
   expect(frames[2].pheromone).toHaveLength(info.roads.starts.length - 1);
-  expect(frames[2].antPaths.length).toBeGreaterThan(20);
+  expect(frames[2].trips.length).toBeGreaterThan(0);
+  expect(frames[2].trips[0].path.length).toBe(frames[2].trips[0].times.length * 2);
 });
 
 test("a road change gives a new exact answer", async () => {

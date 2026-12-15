@@ -9,13 +9,18 @@ import { Results } from "./Results";
 const TABS = ["Progress", "Edit", "Copilot"] as const;
 
 /** The comparison stays in view. Everything else shares the space below it. */
-export function Panel({ app, fetcher }: { app: App; fetcher?: typeof fetch }) {
+interface Props {
+  app: App;
+  /** Phones fold the details away. Hidden details are not drawn, which keeps the animation smooth. */
+  folded?: boolean;
+  fetcher?: typeof fetch;
+}
+
+export function Panel({ app, folded = false, fetcher }: Props) {
   const state = useApp(app);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Progress");
   const [copilot] = useState(() => createCopilot(app, fetcher));
   const list = useRef<HTMLDivElement>(null);
-  if (!state.scenario) return <div className="skeleton" aria-hidden="true" />;
-
   const onKeyDown = (e: KeyboardEvent) => {
     const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!move) return;
@@ -26,6 +31,7 @@ export function Panel({ app, fetcher }: { app: App; fetcher?: typeof fetch }) {
   return (
     <>
       <Results app={app} />
+      {state.scenario && !folded && (
       <div className="details">
         <div role="tablist" aria-label="Details" ref={list} onKeyDown={onKeyDown}>
           {TABS.map((name) => (
@@ -48,6 +54,7 @@ export function Panel({ app, fetcher }: { app: App; fetcher?: typeof fetch }) {
           {tab === "Copilot" && <Copilot app={app} copilot={copilot} />}
         </div>
       </div>
+      )}
     </>
   );
 }

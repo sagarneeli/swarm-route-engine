@@ -1,21 +1,18 @@
-import type { LonLat, Roads } from "../types";
+import type { LonLat, Roads, Trip } from "../types";
+
+/** Just the geometry, which the worker keeps too. */
+export type Shapes = Pick<Roads, "positions" | "starts">;
 
 /** The engine never lets pheromone fall below this. */
 const FLOOR = 0.002;
 /** Trails closer than this to an untouched road are noise on the map. */
 const VISIBLE = 0.02;
 
-export interface Trip {
-  path: Float32Array;
-  /** When the ant reaches each point, from 0 to 1. */
-  times: number[];
-}
-
-export const roadShape = ({ positions, starts }: Roads, road: number) =>
+export const roadShape = ({ positions, starts }: Shapes, road: number) =>
   positions.subarray(starts[road] * 2, starts[road + 1] * 2);
 
 /** Joins roads into one line, without repeating the points where they meet. */
-export function joinRoads(edges: ArrayLike<number>, roads: Roads): Float32Array {
+export function joinRoads(edges: ArrayLike<number>, roads: Shapes): Float32Array {
   const line: number[] = [];
   for (let i = 0; i < edges.length; i++) {
     const shape = roadShape(roads, edges[i]);
@@ -25,7 +22,7 @@ export function joinRoads(edges: ArrayLike<number>, roads: Roads): Float32Array 
 }
 
 /** Every ant moves at the same speed, so shorter trips arrive first. */
-export function antTrips(antPaths: Uint32Array, roads: Roads): Trip[] {
+export function antTrips(antPaths: Uint32Array, roads: Shapes): Trip[] {
   const trips: Trip[] = [];
   let longest = 0;
   for (let at = 0; at < antPaths.length; at += antPaths[at] + 1) {

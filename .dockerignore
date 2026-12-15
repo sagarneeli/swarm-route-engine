@@ -5,6 +5,7 @@
 !data/graphs
 !data/LICENSE
 !data/cities.json
+!data/demos.json
 !scripts
 !web
 **/target

@@ -1,3 +1,4 @@
+import "maplibre-gl/dist/maplibre-gl.css";
 import { PathStyleExtension, type PathStyleExtensionProps } from "@deck.gl/extensions";
 import { TripsLayer } from "@deck.gl/geo-layers";
 import { PathLayer, TextLayer } from "@deck.gl/layers";
@@ -7,13 +8,13 @@ import { useEffect, useRef, useState } from "react";
 import type { EngineClient } from "../engine/client";
 import { LAP_MS, useApp, type App, type Slowdown, type State, type Tool } from "../state/store";
 import { bestResult, roadStates } from "../state/summary";
-import { cityOf, type Effect, type Frame, type LonLat } from "../types";
+import { cityOf, type Effect, type Frame, type LonLat, type Roads, type Trip } from "../types";
 import { Collar } from "./Collar";
-import { antTrips, joinRoads, nearestRoad, roadShape, strongRoads, type Trip } from "./layers";
+import { joinRoads, nearestRoad, roadShape, strongRoads } from "./layers";
 import { emberAt, PALETTES } from "./palette";
 import { FIRST_LABEL, mapStyle } from "./style";
 
-const dashes = new PathStyleExtension({ dash: true });
+const dashes = new PathStyleExtension({ dash: true, highPrecisionDash: true });
 /** How much of a lap an ant's tail covers. */
 const TAIL = 0.07;
 const below = { beforeId: FIRST_LABEL };
@@ -114,6 +115,19 @@ export function MapView({ app, client }: { app: App; client: EngineClient }) {
   );
 }
 
+const packed = new WeakMap<Roads, object>();
+/** The same object every frame, so the map uploads a city only once. */
+function streetData(roads: Roads) {
+  const { positions, starts } = roads.drawn;
+  const data = packed.get(roads) ?? {
+    length: starts.length - 1,
+    startIndices: starts,
+    attributes: { getPath: { value: positions, size: 2 } },
+  };
+  packed.set(roads, data);
+  return data as never;
+}
+
 function middleOf(shape: Float32Array): [number, number] {
   const p = Math.floor((shape.length / 2 - 1) / 2) * 2;
   return [(shape[p] + shape[p + 2]) / 2, (shape[p + 1] + shape[p + 3]) / 2];
@@ -138,14 +152,18 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   let lapStarted = 0;
   let next = 0;
   let hovered: number | null = null;
+  let ready = 1;
 
   const bounds = cityOf(first.city).bbox;
-  const padding = { top: 40, bottom: 40, left: 40, right: 40 };
+  // A short map, such as a phone with its details open, needs every pixel.
+  const padding = () => Math.min(40, container.clientHeight * 0.08);
+  /** The visitor chose their own view, so leave it alone. */
+  let moved = false;
   const map = new Map({
     container,
     style: mapStyle(first.theme),
     bounds,
-    fitBoundsOptions: { padding },
+    fitBoundsOptions: { padding: padding() },
     attributionControl: false,
     dragRotate: false,
     pitchWithRotate: false,
@@ -170,12 +188,11 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
     const changed = [...roadStates(scenario.changes, history.length)];
     const hover = hovered !== null && (tool === "close" || tool === "slow") ? [hovered] : [];
     return [
-      new PathLayer<number>({
+      new PathLayer({
         ...line,
         ...below,
         id: `streets-${info.id}`,
-        data: roads.streets,
-        getPath: (e: number) => roadShape(roads, e),
+        data: streetData(roads),
         getColor: p.street,
         getWidth: 7,
         widthMinPixels: 0.7,
@@ -191,6 +208,22 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         getColor: (d) => [...emberAt(d.heat, p.ember), 90 + 165 * d.heat],
         getWidth: (d) => 1.5 + 4.5 * d.heat,
         widthUnits: "pixels",
+        updateTriggers: { getColor: theme },
+      }),
+      new TripsLayer<Trip>({
+        ...line,
+        ...below,
+        id: "ants",
+        data: app.options.reducedMotion ? [] : trips,
+        getPath: (d) => d.path as never,
+        getTimestamps: (d) => d.times,
+        getColor: p.ant,
+        getWidth: 2.4,
+        widthUnits: "pixels",
+        currentTime: lap * (1 + TAIL),
+        trailLength: TAIL,
+        fadeTrail: true,
+        visible: lap < 1,
         updateTriggers: { getColor: theme },
       }),
       new PathLayer<Float32Array>({
@@ -245,22 +278,6 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         widthUnits: "pixels",
         updateTriggers: { getColor: theme },
       }),
-      new TripsLayer<Trip>({
-        ...line,
-        ...below,
-        id: "ants",
-        data: app.options.reducedMotion ? [] : trips,
-        getPath: (d) => d.path as never,
-        getTimestamps: (d) => d.times,
-        getColor: p.ant,
-        getWidth: 2.4,
-        widthUnits: "pixels",
-        currentTime: lap * (1 + TAIL),
-        trailLength: TAIL,
-        fadeTrail: true,
-        visible: lap < 1,
-        updateTriggers: { getColor: theme },
-      }),
       new TextLayer<[number, Effect]>({
         id: "change-labels",
         // Two directions of one road share a label.
@@ -272,6 +289,7 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         background: true,
         getBackgroundColor: p.mark,
         backgroundPadding: [5, 2, 5, 2],
+        characterSet: "Closed.x1235",
         fontFamily: "IBM Plex Sans",
         fontWeight: 600,
         updateTriggers: { getColor: theme, getBackgroundColor: theme },
@@ -282,8 +300,13 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   function paint() {
     next = 0;
     const lap = Math.min(1, ((performance.now() - lapStarted) * app.get().speed) / LAP_MS);
-    overlay.setProps({ layers: layers(lap) });
-    if (lap < 1 && trips.length && !app.options.reducedMotion) schedule();
+    // Starting every layer in one frame would freeze a phone, so each frame adds one.
+    const all = layers(lap).filter((l) => l && (l.props.data as ArrayLike<unknown>).length > 0);
+    overlay.setProps({ layers: all.slice(0, ready) });
+    if (all.length > ready) {
+      ready += 1;
+      schedule();
+    } else if (lap < 1 && trips.length && !app.options.reducedMotion) schedule();
   }
   const schedule = () => {
     next ||= requestAnimationFrame(paint);
@@ -293,9 +316,14 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
     const { info } = app.get();
     if (!info) return;
     heat = strongRoads(frame.pheromone);
-    trips = antTrips(frame.antPaths, info.roads);
+    trips = frame.trips;
     lapStarted = performance.now();
     schedule();
+  }
+
+  function fit() {
+    const { points } = app.get();
+    if (points.length && !moved) map.fitBounds(around(points), { padding: padding(), animate: false });
   }
 
   function sync() {
@@ -306,7 +334,8 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
       trips = [];
     }
     if (state.points.length && state.view !== shown.view) {
-      map.fitBounds(around(state.points), { padding, animate: false });
+      moved = false;
+      fit();
       shown = { ...shown, view: state.view };
     }
     shown = { ...shown, theme: state.theme, run: state.run };
@@ -314,6 +343,10 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   }
 
   map.on("load", schedule);
+  map.on("resize", fit);
+  map.on("movestart", (e) => {
+    if (e.originalEvent) moved = true;
+  });
   const roadAt = (e: MapMouseEvent) => {
     const { info } = app.get();
     const metersPerPixel = (40_075_017 * Math.cos((e.lngLat.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());

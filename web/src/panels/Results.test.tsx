@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { createApp } from "../state/store";
@@ -39,4 +39,19 @@ test("a street can be found and closed from the keyboard", async () => {
   await vi.waitFor(() => expect(app.get().scenario!.changes.length).toBeGreaterThan(2));
   app.undo();
   await vi.waitFor(() => expect(app.get().scenario!.changes).toEqual([]));
+});
+
+test("the first screen explains the ants, and deliveries show their visiting order", async () => {
+  const app = await boston();
+  render(<Panel app={app} />);
+  const results = screen.getByRole("region", { name: "Comparison" });
+  expect(results.textContent).toContain("200 ants drive from start to finish");
+  act(() => {
+    app.chooseDemo("deliveries");
+    app.step();
+  });
+  const line = await screen.findByText(/^Visiting order:/);
+  const order = app.get().ants!.order!;
+  expect(order[0]).toBe(0);
+  expect(line.textContent).toBe(`Visiting order: ${order.slice(1).join(", ")}, then back to the start.`);
 });
