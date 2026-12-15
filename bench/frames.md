@@ -18,5 +18,5 @@ Server compute time, API container limited to 1 CPU and 256 MB, 42,643 requests,
 | Dijkstra and A* | 0.51 ms | 1.4 ms | 1.8 ms | p95 under 100 ms |
 | 200 ants, 60 laps | 78 ms | 271 ms | 410 ms | p95 under 1.5 s |
 
-The Lighthouse score has no margin and varies with other work on the machine. The phone has not been measured yet.
+The Lighthouse score has no margin and varies with other work on the machine. It was measured before the map began drawing the streets itself, and has to be measured again. On GitHub's machines, which have no graphics card, performance is 66 and accessibility is 100. The phone has not been measured yet.
 Open the site with `?perf=1` to see frame times on any device.

@@ -150,5 +150,8 @@ jobs:
       - run: docker compose up --no-build --wait
       - name: API speed under load
         run: docker run --rm --network host --volume "$PWD:/repo:ro" --workdir /repo --env SHORT=1 --env API_URL=http://localhost:8080 grafana/k6:2.4.0@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e run bench/solve.js
+      # These machines have no graphics card, so this only catches regressions. The target on real hardware is 90.
       - name: Lighthouse
+        env:
+          MIN_PERFORMANCE: 60
         run: node bench/lighthouse.mjs http://localhost:3000
