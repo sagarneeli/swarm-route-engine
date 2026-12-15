@@ -7,3 +7,5 @@ dist
 *.osm.pbf
 .superpowers/
 .DS_Store
+/.tools
+/web/src/engine/pkg

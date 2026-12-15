@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    astar, dijkstra, exact_tour, nearest_improved, travel_times, AcoSettings, Change, CostView,
-    DeliveryColony, EdgeId, EngineError, Graph, IterationStats, NodeId, RouteColony, Tour,
+    astar, dijkstra, exact_tour, legs, nearest_improved, travel_times, AcoSettings, Change,
+    CostView, DeliveryColony, EdgeId, Effect, EngineError, Graph, IterationStats, NodeId,
+    RouteColony, Tour,
 };
 
 const MAX_CHANGES: usize = 500;
@@ -161,7 +162,13 @@ pub fn run(
 
 enum Colony {
     Route(RouteColony),
-    Deliveries { colony: DeliveryColony, points: Vec<NodeId>, return_to_start: bool },
+    Deliveries {
+        colony: DeliveryColony,
+        points: Vec<NodeId>,
+        return_to_start: bool,
+        /// Roads between points. Emptied when roads change, refilled when drawn.
+        legs: Vec<Vec<EdgeId>>,
+    },
 }
 
 /// One colony working through a scenario's road changes. The browser steps this
@@ -174,6 +181,7 @@ pub struct AntRun {
     pending: Vec<Change>,
     /// The iteration the next step will run.
     next: u32,
+    change_count: usize,
 }
 
 impl AntRun {
@@ -188,11 +196,16 @@ impl AntRun {
                 let points = s.mode.points();
                 let matrix = travel_times(g, &costs, &points);
                 let colony = DeliveryColony::new(matrix, *return_to_start, s.settings)?;
-                Colony::Deliveries { colony, points, return_to_start: *return_to_start }
+                Colony::Deliveries {
+                    colony,
+                    points,
+                    return_to_start: *return_to_start,
+                    legs: Vec::new(),
+                }
             }
         };
         let pending = s.changes.iter().rev().copied().collect();
-        Ok(Self { colony, costs, keep_pheromone, pending, next: 1 })
+        Ok(Self { colony, costs, keep_pheromone, pending, next: 1, change_count: s.changes.len() })
     }
 
     pub fn step(&mut self, g: &Graph) -> Result<IterationStats, EngineError> {
@@ -217,6 +230,73 @@ impl AntRun {
         })
     }
 
+    /// Changes a road before the next step. Add the returned entry to the scenario
+    /// to repeat this run later.
+    pub fn change(
+        &mut self,
+        g: &Graph,
+        edge: EdgeId,
+        effect: Effect,
+    ) -> Result<Change, EngineError> {
+        let change = Change { iteration: self.next, edge, effect };
+        CostView::new(g).apply(&change)?;
+        if self.change_count >= MAX_CHANGES {
+            return Err(EngineError::InvalidChanges);
+        }
+        self.change_count += 1;
+        let later = self.pending.partition_point(|c| c.iteration > self.next);
+        self.pending.insert(later, change);
+        Ok(change)
+    }
+
+    pub fn next_iteration(&self) -> u32 {
+        self.next
+    }
+
+    /// The best result so far.
+    pub fn best(&self, g: &Graph) -> AlgorithmResult {
+        let kind = if self.keep_pheromone { Algorithm::AntsWarm } else { Algorithm::AntsCold };
+        self.result(g, kind)
+    }
+
+    /// One value per road. For deliveries, a road shows its strongest leg.
+    pub fn pheromone_by_road(&mut self, g: &Graph) -> Vec<f32> {
+        self.fill_legs(g);
+        match &self.colony {
+            Colony::Route(colony) => colony.pheromone().to_vec(),
+            Colony::Deliveries { colony, legs, .. } => {
+                let mut roads = vec![0.0f32; g.edge_count()];
+                for (leg, &strength) in legs.iter().zip(colony.pheromone()) {
+                    for &e in leg {
+                        roads[e as usize] = roads[e as usize].max(strength);
+                    }
+                }
+                roads
+            }
+        }
+    }
+
+    /// Roads taken by up to `limit` ants in the latest iteration.
+    pub fn ant_paths(&mut self, g: &Graph, limit: usize) -> Vec<Vec<EdgeId>> {
+        self.fill_legs(g);
+        match &self.colony {
+            Colony::Route(colony) => colony.ant_paths().iter().take(limit).cloned().collect(),
+            Colony::Deliveries { colony, points, legs, .. } => {
+                let roads = |w: &[u8]| &legs[w[0] as usize * points.len() + w[1] as usize];
+                let path = |order: &Vec<u8>| order.windows(2).flat_map(roads).copied().collect();
+                colony.orders().iter().take(limit).map(path).collect()
+            }
+        }
+    }
+
+    fn fill_legs(&mut self, g: &Graph) {
+        if let Colony::Deliveries { points, legs: roads, .. } = &mut self.colony {
+            if roads.is_empty() {
+                *roads = legs(g, &self.costs, points);
+            }
+        }
+    }
+
     fn result(&self, g: &Graph, algorithm: Algorithm) -> AlgorithmResult {
         match &self.colony {
             Colony::Route(colony) => AlgorithmResult {
@@ -227,7 +307,7 @@ impl AntRun {
                 work: 0,
                 history: Vec::new(),
             },
-            Colony::Deliveries { colony, points, return_to_start } => {
+            Colony::Deliveries { colony, points, return_to_start, .. } => {
                 tour_result(g, &self.costs, points, *return_to_start, algorithm, colony.best())
             }
         }
