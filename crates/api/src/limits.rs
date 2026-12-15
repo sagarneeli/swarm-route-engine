@@ -1,6 +1,8 @@
+use std::collections::{HashMap, VecDeque};
+use std::net::IpAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use tokio::sync::Semaphore;
 
@@ -41,5 +43,51 @@ impl SolvePool {
         })
         .await
         .map_err(|_| ApiError::Internal)
+    }
+}
+
+const HOUR: Duration = Duration::from_secs(3600);
+const QUESTIONS_PER_HOUR: usize = 5;
+
+/// Counts questions in memory only. A restart forgets them.
+pub struct QuestionLimits {
+    per_day: u32,
+    visitors: Mutex<HashMap<IpAddr, VecDeque<Instant>>>,
+    /// Day number and model answers started that day.
+    today: Mutex<(u64, u32)>,
+}
+
+impl QuestionLimits {
+    pub fn new(per_day: u32) -> Self {
+        Self { per_day, visitors: Mutex::default(), today: Mutex::default() }
+    }
+
+    pub fn admit(&self, visitor: IpAddr) -> Result<(), ApiError> {
+        let now = Instant::now();
+        let mut visitors = self.visitors.lock().unwrap_or_else(PoisonError::into_inner);
+        visitors.retain(|_, asked| {
+            asked.retain(|at| now.duration_since(*at) < HOUR);
+            !asked.is_empty()
+        });
+        let asked = visitors.entry(visitor).or_default();
+        if asked.len() >= QUESTIONS_PER_HOUR {
+            let wait = HOUR.saturating_sub(now.duration_since(asked[0]));
+            return Err(ApiError::QuestionLimit(wait.as_secs().max(1)));
+        }
+        asked.push_back(now);
+        Ok(())
+    }
+
+    /// Takes one of today's model answers, if any are left.
+    pub fn take_model_answer(&self) -> bool {
+        let seconds = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+        let day = seconds / 86_400;
+        let mut today = self.today.lock().unwrap_or_else(PoisonError::into_inner);
+        if today.0 != day {
+            *today = (day, 0);
+        }
+        let left = today.1 < self.per_day;
+        today.1 += u32::from(left);
+        left
     }
 }

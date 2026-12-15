@@ -13,6 +13,9 @@ pub enum ApiError {
     Json(String),
     TooLarge,
     Busy,
+    /// Seconds until this visitor may ask again.
+    QuestionLimit(u64),
+    InvalidQuestion,
     NotFound,
     Internal,
 }
@@ -32,9 +35,9 @@ impl From<JsonRejection> for ApiError {
     }
 }
 
-impl IntoResponse for ApiError {
-    fn into_response(self) -> Response {
-        let (status, code, message) = match self {
+impl ApiError {
+    pub fn parts(&self) -> (StatusCode, &'static str, String) {
+        match self {
             Self::UnknownCity => {
                 (StatusCode::BAD_REQUEST, "unknown_city", "This city is not available.".into())
             }
@@ -50,7 +53,7 @@ impl IntoResponse for ApiError {
                 "invalid_scenario",
                 "Choose between 1 and 6 algorithms.".into(),
             ),
-            Self::Json(why) => (StatusCode::BAD_REQUEST, "invalid_json", why),
+            Self::Json(why) => (StatusCode::BAD_REQUEST, "invalid_json", why.clone()),
             Self::TooLarge => (
                 StatusCode::PAYLOAD_TOO_LARGE,
                 "too_large",
@@ -61,18 +64,44 @@ impl IntoResponse for ApiError {
                 "busy",
                 "The server is busy. Try again in a moment.".into(),
             ),
+            Self::QuestionLimit(seconds) => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "question_limit",
+                format!(
+                    "You can ask 5 questions an hour. Try again in {} min.",
+                    seconds.div_ceil(60)
+                ),
+            ),
+            Self::InvalidQuestion => (
+                StatusCode::BAD_REQUEST,
+                "invalid_question",
+                "Ask a question of 1 to 500 characters.".into(),
+            ),
             Self::NotFound => (StatusCode::NOT_FOUND, "not_found", "Nothing lives here.".into()),
             Self::Internal => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "internal",
                 "Something went wrong on the server.".into(),
             ),
-        };
-        let body = Json(json!({"error": {"code": code, "message": message}}));
-        let mut response = (status, body).into_response();
-        if status == StatusCode::TOO_MANY_REQUESTS {
-            response.headers_mut().insert(header::RETRY_AFTER, 1.into());
         }
+    }
+
+    pub fn body(&self) -> serde_json::Value {
+        let (_, code, message) = self.parts();
+        json!({"code": code, "message": message})
+    }
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        let status = self.parts().0;
+        let mut response = (status, Json(json!({"error": self.body()}))).into_response();
+        let wait = match self {
+            Self::Busy => 1,
+            Self::QuestionLimit(seconds) => seconds,
+            _ => return response,
+        };
+        response.headers_mut().insert(header::RETRY_AFTER, wait.into());
         response
     }
 }

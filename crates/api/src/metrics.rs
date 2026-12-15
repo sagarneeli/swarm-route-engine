@@ -5,7 +5,9 @@ use axum::extract::{MatchedPath, Request, State};
 use axum::http::header;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use prometheus::{HistogramOpts, HistogramVec, IntCounterVec, Opts, Registry, TextEncoder};
+use prometheus::{
+    Histogram, HistogramOpts, HistogramVec, IntCounterVec, Opts, Registry, TextEncoder,
+};
 
 use crate::state::AppState;
 
@@ -13,6 +15,9 @@ pub struct Metrics {
     registry: Registry,
     requests: IntCounterVec,
     pub solve_seconds: HistogramVec,
+    /// Copilot answers by outcome: "model", or why a computed answer was used.
+    pub answers: IntCounterVec,
+    pub first_text_seconds: Histogram,
 }
 
 impl Metrics {
@@ -32,7 +37,19 @@ impl Metrics {
         .expect("valid metric");
         registry.register(Box::new(requests.clone())).expect("registered once");
         registry.register(Box::new(solve_seconds.clone())).expect("registered once");
-        Self { registry, requests, solve_seconds }
+        let answers = IntCounterVec::new(
+            Opts::new("copilot_answers_total", "Copilot answers by outcome."),
+            &["outcome"],
+        )
+        .expect("valid metric");
+        let first_text_seconds = Histogram::with_opts(
+            HistogramOpts::new("copilot_first_text_seconds", "Time to the first model sentence.")
+                .buckets(vec![0.4, 0.8, 1.5, 3.0, 5.0, 10.0, 16.0]),
+        )
+        .expect("valid metric");
+        registry.register(Box::new(answers.clone())).expect("registered once");
+        registry.register(Box::new(first_text_seconds.clone())).expect("registered once");
+        Self { registry, requests, solve_seconds, answers, first_text_seconds }
     }
 }
 

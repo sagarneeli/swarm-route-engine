@@ -19,6 +19,8 @@ pub fn config() -> Config {
         solve_workers: 2,
         // Tests run unoptimized, so the real limit would be too tight.
         solve_limit: Duration::from_secs(60),
+        model: None,
+        daily_answers: 0,
     }
 }
 
