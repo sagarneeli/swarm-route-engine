@@ -25,7 +25,7 @@ impl Stack {
     async fn start(name: &str, env: &[(&str, &str)]) -> Self {
         let (network, stub_name) = (format!("swarm-{name}"), format!("stub-{name}"));
         let script = include_bytes!("stub/server.mjs").to_vec();
-        let stub = GenericImage::new("node", "24-alpine")
+        let stub = GenericImage::new("node", "24.24.0-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4")
             .with_exposed_port(9000.tcp())
             .with_wait_for(WaitFor::seconds(2))
             .with_copy_to("/server.mjs", script)

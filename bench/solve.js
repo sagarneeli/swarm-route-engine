@@ -33,7 +33,7 @@ function solve(algorithms, trend) {
   // Walks through the trips evenly, so every city counts the same.
   const trip = trips[(__ITER * 21 + __VU * 7) % trips.length];
   const body = JSON.stringify({ scenario: { ...trip, settings: SETTINGS, changes: [] }, algorithms });
-  const reply = http.post(`${API}/v1/solve`, body, { headers: { "content-type": "application/json" } });
+  const reply = http.post(`${API}/v1/solve`, body, { headers: { "content-type": "application/json", "fly-client-ip": `192.0.2.${__VU}` } });
   const ok = check(reply, { "status is 200": (r) => r.status === 200 });
   if (ok) trend.add(reply.json("computeMs"));
 }

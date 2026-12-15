@@ -3,11 +3,13 @@ use std::time::Instant;
 
 use axum::extract::rejection::JsonRejection;
 use axum::extract::State;
+use axum::http::{Extensions, HeaderMap};
 use axum::response::IntoResponse;
 use axum::Json;
 use engine::{run, Algorithm, Mode, RunReport, Scenario};
 use serde::{Deserialize, Serialize};
 
+use crate::copilot::visitor;
 use crate::error::ApiError;
 use crate::state::AppState;
 
@@ -28,6 +30,8 @@ struct SolveReply {
 
 pub async fn solve(
     State(state): State<Arc<AppState>>,
+    extensions: Extensions,
+    headers: HeaderMap,
     body: Result<Json<SolveRequest>, JsonRejection>,
 ) -> Result<impl IntoResponse, ApiError> {
     let Json(SolveRequest { scenario, algorithms }) = body?;
@@ -40,9 +44,11 @@ pub async fn solve(
         Mode::Route { .. } => "route",
         Mode::Deliveries { .. } => "deliveries",
     };
+    let turn = state.pool.turn(visitor(&headers, &extensions))?;
     let (report, seconds) = state
         .pool
         .run(move |keep_going| {
+            let _turn = turn;
             let clock = Instant::now();
             let report = run(&graph, &scenario, &algorithms, keep_going);
             (report, clock.elapsed().as_secs_f64())
