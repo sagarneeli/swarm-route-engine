@@ -1,50 +1,7 @@
-use crate::{CostView, EdgeId, EngineError, Graph, NodeId, Rng, Route};
-
-/// Pheromone stays in `FLOOR..=1` so no road is ever ruled out.
-const FLOOR: f32 = 0.002;
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct AcoSettings {
-    pub ants: u16,
-    pub iterations: u16,
-    /// Influence of pheromone.
-    pub alpha: f64,
-    /// Influence of the road's own appeal.
-    pub beta: f64,
-    /// Share of pheromone replaced each iteration.
-    pub evaporation: f64,
-    /// 32 bits, so JavaScript can represent it exactly.
-    pub seed: u32,
-}
-
-impl Default for AcoSettings {
-    fn default() -> Self {
-        Self { ants: 200, iterations: 60, alpha: 1.0, beta: 4.0, evaporation: 0.2, seed: 1 }
-    }
-}
-
-impl AcoSettings {
-    pub fn validate(&self) -> Result<(), EngineError> {
-        let check = |ok, what| if ok { Ok(()) } else { Err(EngineError::InvalidSettings(what)) };
-        check((1..=500).contains(&self.ants), "ants must be between 1 and 500")?;
-        check((1..=500).contains(&self.iterations), "iterations must be between 1 and 500")?;
-        check((0.0..=5.0).contains(&self.alpha), "alpha must be between 0 and 5")?;
-        check((0.0..=10.0).contains(&self.beta), "beta must be between 0 and 10")?;
-        check(
-            (0.01..=0.95).contains(&self.evaporation),
-            "evaporation must be between 0.01 and 0.95",
-        )
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct IterationStats {
-    /// Counts from 1.
-    pub iteration: u32,
-    pub best_s: Option<f64>,
-    pub iteration_best_s: Option<f64>,
-    pub arrived: u16,
-}
+use crate::ants::{pick, reinforce};
+use crate::{
+    AcoSettings, CostView, EdgeId, EngineError, Graph, IterationStats, NodeId, Rng, Route,
+};
 
 /// Ants walking junction to junction between two points.
 pub struct RouteColony {
@@ -118,7 +75,9 @@ impl RouteColony {
             if self.best.as_ref().is_none_or(|b| cost_s < b.cost_s) {
                 self.best = Some(Route { edges: self.paths[i].clone(), cost_s, visited: 0 });
             }
-            self.reinforce(i);
+            let best = self.best.iter().flat_map(|b| &b.edges);
+            let rewarded = self.paths[i].iter().chain(best).map(|&e| e as usize);
+            reinforce(&mut self.pheromone, self.settings.evaporation, rewarded);
         }
         IterationStats {
             iteration: self.iteration,
@@ -216,20 +175,11 @@ impl RouteColony {
             if at == self.to {
                 return Some(path);
             }
-            let open = |e: &EdgeId| {
-                self.weight[*e as usize] > 0.0 && self.seen_by[g.head(*e) as usize] != self.ant
-            };
-            let total: f64 = g.out_edges(at).filter(open).map(|e| self.weight[e as usize]).sum();
-            let mut pick = self.rng.unit() * total;
-            let mut chosen = None;
-            for e in g.out_edges(at).filter(open) {
-                chosen = Some(e);
-                pick -= self.weight[e as usize];
-                if pick < 0.0 {
-                    break;
-                }
-            }
-            if let Some(e) = chosen {
+            let open = g
+                .out_edges(at)
+                .filter(|&e| self.seen_by[g.head(e) as usize] != self.ant)
+                .map(|e| (e, self.weight[e as usize]));
+            if let Some(e) = pick(&mut self.rng, open) {
                 self.seen_by[g.head(e) as usize] = self.ant;
                 path.push(e);
                 nodes.push(g.head(e));
@@ -239,20 +189,5 @@ impl RouteColony {
             }
         }
         None
-    }
-
-    /// Evaporates everywhere, then rewards this iteration's best and the overall best.
-    fn reinforce(&mut self, leader: usize) {
-        let rate = self.settings.evaporation as f32;
-        for p in &mut self.pheromone {
-            *p *= 1.0 - rate;
-        }
-        let best = self.best.as_ref().map_or(&[][..], |b| &b.edges);
-        for &e in self.paths[leader].iter().chain(best) {
-            self.pheromone[e as usize] += rate / 2.0;
-        }
-        for p in &mut self.pheromone {
-            *p = p.clamp(FLOOR, 1.0);
-        }
     }
 }
