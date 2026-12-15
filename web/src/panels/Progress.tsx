@@ -99,9 +99,6 @@ export function Progress({ app }: { app: App }) {
         {!verdict && status !== "finished" && "The server check opens when the run ends."}
       </p>
       <p className="note">
-        {mode.type === "route"
-          ? `Each lap, ${settings.ants} ants drive from start to finish. Faster routes keep a stronger trail, and the next ants tend to follow it.`
-          : `Each lap, ${settings.ants} ants try an order for the stops. Quicker orders leave a stronger trail between stops.`}{" "}
         {cityOf(scenario.city).name} streets come from OpenStreetMap. Turn restrictions are ignored.
       </p>
     </>

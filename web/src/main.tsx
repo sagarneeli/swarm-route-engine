@@ -1,7 +1,6 @@
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
-import "maplibre-gl/dist/maplibre-gl.css";
 import "./theme.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -15,6 +14,7 @@ const client = createClient(worker as Port);
 const app = createApp(client, {
   reducedMotion: matches("(prefers-reduced-motion: reduce)"),
   dark: matches("(prefers-color-scheme: dark)"),
+  perf: new URLSearchParams(location.search).get("perf") === "1",
   antLimit: matches("(pointer: coarse)") ? 75 : 200,
 });
 void app.open(location.hash);

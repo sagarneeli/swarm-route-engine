@@ -27,7 +27,7 @@ export async function verify(
     });
     clearTimeout(waking);
     if (reply.status === 409) return report({ kind: "old-map" });
-    if (reply.status === 429) return report({ kind: "busy" });
+    if (reply.status === 429 || reply.status === 504) return report({ kind: "busy" });
     if (!reply.ok) return report({ kind: "unavailable" });
     const body: { computeMs: number; report: RunReport } = await reply.json();
     const kind = body.report.results[0].costS === costS ? "match" : "mismatch";

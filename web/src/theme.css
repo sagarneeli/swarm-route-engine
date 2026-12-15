@@ -23,8 +23,8 @@
   --ink: #ece8dc;
   --ink-soft: #a4adae;
   --rule: #343e41;
-  --ember: #e87b33;
-  --exact: #33a9c9;
+  --ember: #ffbe66;
+  --exact: #68d4ec;
   --cleared: #a39a3c;
   --focus: #68d4ec;
   --shade: 0 2px 12px rgb(0 0 0 / 0.5);
@@ -142,7 +142,7 @@ input {
 input:not([type="checkbox"]) {
   min-height: 2.5rem;
   padding: 0 0.625rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ink-soft);
   border-radius: 6px;
   background: var(--field);
 }
@@ -360,10 +360,20 @@ button.primary {
   text-align: center;
 }
 
+.perf {
+  position: absolute;
+  bottom: 2.25rem;
+  left: 2.25rem;
+  padding: 0.25rem 0.625rem;
+  background: var(--ink);
+  color: var(--sheet);
+  font: 400 0.8125rem var(--mono);
+}
+
 /* Results */
 
 .headline {
-  margin-bottom: 1rem;
+  margin-bottom: 0.375rem;
   font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.25;
@@ -469,7 +479,8 @@ dd {
   color: var(--ink-soft);
 }
 
-[role="tab"][aria-selected="true"] {
+[role="tab"][aria-selected="true"],
+[role="tab"][aria-selected="true"]:hover:not(:disabled) {
   border-color: var(--ink);
   color: var(--ink);
   font-weight: 600;
@@ -499,6 +510,15 @@ h3 {
 
 .note + .note {
   margin-top: 0.5rem;
+}
+
+.about {
+  margin-bottom: 0.75rem;
+}
+
+.order {
+  margin-top: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Chart */
@@ -674,7 +694,7 @@ caption {
 textarea {
   width: 100%;
   padding: 0.5rem 0.625rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ink-soft);
   border-radius: 6px;
   background: var(--field);
   color: inherit;
@@ -802,6 +822,11 @@ summary {
 
   aside {
     padding: 0.25rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  /* Two results and the prompt, so the map keeps its size once they arrive. */
+  .skeleton {
+    height: 9.5rem;
   }
 
   aside.open {

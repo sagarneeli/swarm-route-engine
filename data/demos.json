@@ -11,13 +11,18 @@
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 2432,
-    "to": 3214
+    "from": 725,
+    "to": 2162
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 13526,
+     "edge": 10849,
+     "effect": "blocked"
+    },
+    {
+     "iteration": 31,
+     "edge": 2594,
      "effect": "blocked"
     }
    ]
@@ -99,18 +104,13 @@
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 2085,
-    "to": 3247
+    "from": 680,
+    "to": 9677
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 3633,
-     "effect": "blocked"
-    },
-    {
-     "iteration": 31,
-     "edge": 3630,
+     "edge": 512,
      "effect": "blocked"
     }
    ]
@@ -148,18 +148,13 @@
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 7476,
-    "to": 1766
+    "from": 6693,
+    "to": 1652
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 16313,
-     "effect": "blocked"
-    },
-    {
-     "iteration": 31,
-     "edge": 6511,
+     "edge": 19229,
      "effect": "blocked"
     }
    ]
@@ -197,13 +192,13 @@
   "roadblock": {
    "mode": {
     "type": "route",
-    "from": 1878,
-    "to": 5216
+    "from": 2072,
+    "to": 8549
    },
    "changes": [
     {
      "iteration": 31,
-     "edge": 19791,
+     "edge": 9529,
      "effect": "blocked"
     }
    ]

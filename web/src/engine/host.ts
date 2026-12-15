@@ -1,4 +1,5 @@
-import type { Change, CityId, CityInfo, Frame, LonLat, Roads, RunReport, Scenario, Street } from "../types";
+import { antTrips, type Shapes } from "../map/layers";
+import type { Change, CityId, CityInfo, Frame, LonLat, RunReport, Scenario, Street } from "../types";
 import type { Engine } from "./pkg/engine_wasm.js";
 
 /** Points farther than this from a street are rejected. */
@@ -44,7 +45,7 @@ type Post = (reply: Reply, transfer?: Transferable[]) => void;
 /** Owns the engine. Runs in a worker, or directly in tests. */
 export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) {
   let engine: Engine | null = null;
-  let shapes: Pick<Roads, "positions" | "starts"> | null = null;
+  let shapes: Shapes | null = null;
   let latestLoad = 0;
   let run: {
     id: number;
@@ -75,10 +76,12 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
       engine?.free();
       engine = next;
       const info = describe(next, city);
-      const { positions, starts, streets, reverse } = info.roads;
+      const { positions, starts, streets, reverse, drawn } = info.roads;
       // Sending a buffer empties it here, so keep a copy for naming points.
       shapes = { positions: positions.slice(), starts: starts.slice() };
-      post({ type: "loaded", id, info }, [positions.buffer, starts.buffer, streets.buffer, reverse.buffer]);
+      post({ type: "loaded", id, info }, [
+        ...[positions, starts, streets, reverse, drawn.positions, drawn.starts].map((a) => a.buffer),
+      ]);
     } catch (e) {
       console.error(e);
       post({ type: "failed", id });
@@ -100,9 +103,10 @@ export function createHost(open: (city: CityId) => Promise<Engine>, post: Post) 
       stats,
       best: JSON.parse(engine.best()),
       pheromone: engine.pheromoneByRoad(),
-      antPaths: engine.antPaths(run.antLimit),
+      // Built here so the page only has to draw them.
+      trips: antTrips(engine.antPaths(run.antLimit), shapes!),
     };
-    post({ type: "frame", frame }, [frame.pheromone.buffer, frame.antPaths.buffer]);
+    post({ type: "frame", frame }, [frame.pheromone.buffer, ...frame.trips.map((t) => t.path.buffer)]);
     if (run.done >= settings.iterations) {
       stop();
       // With no mid-run change, both kinds of ants would do the same thing.
@@ -205,5 +209,14 @@ function describe(engine: Engine, id: CityId): CityInfo {
   shapes.free();
   const reverse = Int32Array.from({ length: starts.length - 1 }, (_, e) => engine.reverse(e) ?? -1);
   const streets = Uint32Array.from(reverse.keys()).filter((e) => reverse[e] < 0 || e < reverse[e]);
-  return { id, hash: engine.hash(), roads: { positions, starts, streets, reverse } };
+  return { id, hash: engine.hash(), roads: { positions, starts, streets, reverse, drawn: pack(positions, starts, streets) } };
+}
+
+/** Copies each street once, back to back, in the form the map can draw without further work. */
+function pack(positions: Float32Array, starts: Uint32Array, streets: Uint32Array) {
+  const packed = new Uint32Array(streets.length + 1);
+  streets.forEach((e, i) => (packed[i + 1] = packed[i] + starts[e + 1] - starts[e]));
+  const out = new Float32Array(packed[streets.length] * 2);
+  streets.forEach((e, i) => out.set(positions.subarray(starts[e] * 2, starts[e + 1] * 2), packed[i] * 2));
+  return { positions: out, starts: packed };
 }

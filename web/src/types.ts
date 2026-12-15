@@ -85,6 +85,8 @@ export interface Roads {
   starts: Uint32Array;
   /** One road per street: two-way streets appear once. */
   streets: Uint32Array;
+  /** Every street once, packed for drawing. */
+  drawn: { positions: Float32Array; starts: Uint32Array };
   /** The same road in the other direction, or -1 if it is one-way. */
   reverse: Int32Array;
 }
@@ -101,6 +103,12 @@ export interface Frame {
   best: AlgorithmResult;
   /** One value per road, from 0 to 1. */
   pheromone: Float32Array;
-  /** Each path is its length followed by its roads. */
-  antPaths: Uint32Array;
+  trips: Trip[];
+}
+
+/** One ant's drive. */
+export interface Trip {
+  path: Float32Array;
+  /** When the ant reaches each point, from 0 to 1. */
+  times: number[];
 }

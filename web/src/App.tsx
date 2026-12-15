@@ -1,17 +1,28 @@
 import { ChevronDown, ChevronUp, Moon, Sun, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import type { EngineClient } from "./engine/client";
-import { MapView } from "./map/MapView";
 import { CityPicker } from "./panels/CityPicker";
 import { Controls } from "./panels/Controls";
 import { Panel } from "./panels/Panel";
+import { Perf } from "./panels/Perf";
 import { Scenarios } from "./panels/Scenarios";
 import { encodeLink } from "./state/link";
 import { useApp, type App as AppStore } from "./state/store";
 
+// Most of the code is the map, so the rest of the page does not wait for it.
+const MapView = lazy(() => import("./map/MapView").then((m) => ({ default: m.MapView })));
+
+// The same width at which theme.css moves the results below the map.
+const small = window.matchMedia("(max-width: 56rem)");
+const onResize = (f: () => void) => {
+  small.addEventListener("change", f);
+  return () => small.removeEventListener("change", f);
+};
+
 export function App({ app, client }: { app: AppStore; client: EngineClient }) {
   const state = useApp(app);
   const [open, setOpen] = useState(false);
+  const narrow = useSyncExternalStore(onResize, () => small.matches);
   const other = state.theme === "dark" ? "light" : "dark";
   useEffect(() => {
     document.documentElement.dataset.theme = state.theme;
@@ -21,7 +32,7 @@ export function App({ app, client }: { app: AppStore; client: EngineClient }) {
   useEffect(() => {
     if (!state.scenario) return;
     const link = encodeLink(state.scenario);
-    history.replaceState(null, "", link ? `#${link}` : location.pathname);
+    history.replaceState(null, "", link ? `#${link}` : location.pathname + location.search);
   }, [state.scenario]);
 
   return (
@@ -35,7 +46,10 @@ export function App({ app, client }: { app: AppStore; client: EngineClient }) {
         </button>
       </header>
       <main>
-        <MapView app={app} client={client} />
+        <Suspense fallback={<div className="map" aria-busy="true" />}>
+          <MapView app={app} client={client} />
+        </Suspense>
+        {app.options.perf && <Perf ants={Math.min(app.options.antLimit, state.scenario?.settings.ants ?? 0)} />}
         {state.notice && (
           <div className="notice" role="alert">
             <p>{state.notice}</p>
@@ -55,7 +69,7 @@ export function App({ app, client }: { app: AppStore; client: EngineClient }) {
         >
           {open ? <ChevronDown /> : <ChevronUp />}
         </button>
-        <Panel app={app} />
+        <Panel app={app} folded={narrow && !open} />
       </aside>
     </div>
   );

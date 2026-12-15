@@ -8,6 +8,7 @@ const roads: Roads = {
   starts: new Uint32Array([0, 2, 4]),
   streets: new Uint32Array([0, 1]),
   reverse: new Int32Array([-1, -1]),
+  drawn: { positions: new Float32Array(), starts: new Uint32Array([0]) },
 };
 
 test("ants on shorter trips arrive first", () => {
