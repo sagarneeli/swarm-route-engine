@@ -85,8 +85,8 @@ export interface Roads {
   starts: Uint32Array;
   /** One road per street: two-way streets appear once. */
   streets: Uint32Array;
-  /** Every street once, packed for drawing. */
-  drawn: { positions: Float32Array; starts: Uint32Array };
+  /** Address of a GeoJSON file with every street once, which the map reads by itself. */
+  drawn: string;
   /** The same road in the other direction, or -1 if it is one-way. */
   reverse: Int32Array;
 }

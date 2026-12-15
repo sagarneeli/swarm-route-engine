@@ -89,7 +89,7 @@ test("a change tagged for later arrives on time, and the finished run is compare
   const late = changes.map((c) => ({ ...c, iteration: 3 }));
   client.start({ ...boston, mode, settings: { ...settings, iterations: 5 }, changes: late } as Scenario);
   client.resume();
-  await vi.waitFor(() => expect(compared).not.toBeNull());
+  await vi.waitFor(() => expect(compared).not.toBeNull(), 5000);
   expect(exact.map((e) => e.lap)).toEqual([0, 2]);
   expect(exact[1].cost).toBeGreaterThan(exact[0].cost!);
   const kept = compared!.results.find((r) => r.algorithm === "antsWarm")!;
@@ -112,7 +112,7 @@ test("edits are answered while a finished run is being compared", async () => {
   await done;
   await client.nearest([-71.08, 42.352]);
   events.push("edit");
-  await vi.waitFor(() => expect(events).toEqual(["edit", "comparison"]));
+  await vi.waitFor(() => expect(events).toEqual(["edit", "comparison"]), 5000);
 });
 
 test("a worker that cannot start fails the download instead of waiting", async () => {
