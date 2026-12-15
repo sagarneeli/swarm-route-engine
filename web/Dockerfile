@@ -21,7 +21,11 @@ COPY --from=engine /src/web/src/engine/pkg src/engine/pkg
 ARG VITE_API_URL=
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
+# Alpine publishes security fixes faster than the base image is rebuilt.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=site /src/web/dist /usr/share/nginx/html
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s CMD ["wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
