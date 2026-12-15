@@ -1,0 +1,18 @@
+{
+  "city": "boston",
+  "name": "Boston",
+  "bbox": [
+    -71.13,
+    42.32,
+    -71.03,
+    42.385
+  ],
+  "center": [
+    -71.08,
+    42.352
+  ],
+  "extractDate": "2026-12-14",
+  "nodes": 6290,
+  "edges": 13801,
+  "sha256": "b9f485c74f7e0e17785b9fa26db923b96e797c62df24d41e05e0d3e56c7e474b"
+}

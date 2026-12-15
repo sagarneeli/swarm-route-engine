@@ -319,7 +319,7 @@ impl Graph {
 }
 
 /// Uses `libm` so browser and server agree to the last bit.
-fn haversine_m([lon1, lat1]: [f64; 2], [lon2, lat2]: [f64; 2]) -> f64 {
+pub fn haversine_m([lon1, lat1]: [f64; 2], [lon2, lat2]: [f64; 2]) -> f64 {
     let s_lat = libm::sin((lat2 - lat1).to_radians() / 2.0);
     let s_lon = libm::sin((lon2 - lon1).to_radians() / 2.0);
     let cos = libm::cos(lat1.to_radians()) * libm::cos(lat2.to_radians());
