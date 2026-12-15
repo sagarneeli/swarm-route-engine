@@ -1,11 +1,14 @@
 //! What both kinds of colony share.
 
+use serde::{Deserialize, Serialize};
+
 use crate::{EngineError, Rng};
 
 /// Pheromone stays in `FLOOR..=1` so no road is ever ruled out.
 const FLOOR: f32 = 0.002;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct AcoSettings {
     pub ants: u16,
     pub iterations: u16,
@@ -21,7 +24,7 @@ pub struct AcoSettings {
 
 impl Default for AcoSettings {
     fn default() -> Self {
-        Self { ants: 200, iterations: 60, alpha: 1.0, beta: 4.0, evaporation: 0.2, seed: 1 }
+        Self { ants: 200, iterations: 60, alpha: 1.0, beta: 4.0, evaporation: 0.1, seed: 1 }
     }
 }
 
@@ -39,7 +42,8 @@ impl AcoSettings {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IterationStats {
     /// Counts from 1.
     pub iteration: u32,

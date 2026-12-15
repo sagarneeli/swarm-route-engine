@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 use std::ops::Range;
 
+use sha2::{Digest, Sha256};
+
 pub type NodeId = u32;
 pub type EdgeId = u32;
 
@@ -56,6 +58,7 @@ pub struct Graph {
     shapes: Vec<[f32; 2]>,
     reverse: Vec<u32>,
     max_speed_mps: f64,
+    hash: String,
 }
 
 impl Graph {
@@ -141,6 +144,7 @@ impl Graph {
         let mut g = Graph {
             reverse: vec![NONE; head.len()],
             max_speed_mps: 0.0,
+            hash: String::new(),
             nodes,
             first_out,
             head,
@@ -166,6 +170,7 @@ impl Graph {
         }
         // Rounding must not push the estimate above a real travel time.
         g.max_speed_mps *= 1.0 + 1e-9;
+        g.hash = Sha256::digest(g.to_bytes()).iter().map(|b| format!("{b:02x}")).collect();
         Ok(g)
     }
 
@@ -222,6 +227,11 @@ impl Graph {
         u32s(&mut out, &self.first_shape);
         self.shapes.iter().flatten().for_each(|v| out.extend(v.to_le_bytes()));
         out
+    }
+
+    /// SHA-256 of the graph file, in hex.
+    pub fn hash(&self) -> &str {
+        &self.hash
     }
 
     pub fn node_count(&self) -> usize {
