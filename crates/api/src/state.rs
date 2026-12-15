@@ -24,7 +24,7 @@ pub struct Config {
 pub struct ModelConfig {
     pub url: String,
     pub key: String,
-    pub model: String,
+    pub models: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -70,7 +70,7 @@ impl AppState {
             pool: SolvePool::new(config.solve_workers, config.solve_limit),
             metrics: Metrics::new(),
             questions: QuestionLimits::new(config.daily_answers),
-            model: config.model.map(|m| OpenRouter::new(m.url, m.key, m.model)),
+            model: config.model.map(|m| OpenRouter::new(m.url, m.key, m.models)),
         })
     }
 }

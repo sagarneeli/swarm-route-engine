@@ -86,11 +86,12 @@ fn answer(events: &Events) -> String {
 }
 
 const KEY: (&str, &str) = ("OPENROUTER_API_KEY", "test-key");
+const MODELS: (&str, &str) = ("OPENROUTER_MODEL", "first, second");
 
 #[tokio::test]
 #[ignore = "needs Docker and the swarm-api image"]
 async fn copilot_answers_from_facts_or_falls_back() {
-    let stack = Stack::start("answers", &[KEY]).await;
+    let stack = Stack::start("answers", &[KEY, MODELS]).await;
 
     let events = stack.events("10.0.0.1", "stub:valid Why this route?").await;
     let names: Vec<_> = events.iter().map(|(name, _)| name.as_str()).collect();
@@ -136,7 +137,7 @@ async fn copilot_answers_from_facts_or_falls_back() {
 #[tokio::test]
 #[ignore = "needs Docker and the swarm-api image"]
 async fn copilot_is_prompt_limited_and_cancellable() {
-    let stack = Stack::start("limits", &[KEY]).await;
+    let stack = Stack::start("limits", &[KEY, MODELS]).await;
 
     stack.events("10.0.2.1", "warm up").await;
     let clock = Instant::now();
@@ -203,7 +204,7 @@ async fn copilot_works_without_a_key_and_checks_input() {
 #[tokio::test]
 #[ignore = "needs Docker and the swarm-api image"]
 async fn daily_limit_switches_to_computed_answers() {
-    let stack = Stack::start("daily", &[KEY, ("COPILOT_DAILY_LIMIT", "1")]).await;
+    let stack = Stack::start("daily", &[KEY, MODELS, ("COPILOT_DAILY_LIMIT", "1")]).await;
     let source = |events: Events| events.last().unwrap().1["source"].clone();
     assert_eq!(source(stack.events("10.0.4.1", "First?").await), "model");
     assert_eq!(source(stack.events("10.0.4.2", "Second?").await), "computed");

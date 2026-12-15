@@ -10,7 +10,8 @@ pub struct OpenRouter {
     http: reqwest::Client,
     url: String,
     key: String,
-    model: String,
+    /// Tried in order when one is unavailable.
+    models: Vec<String>,
 }
 
 /// Why the model's answer was not used. Names appear in metrics.
@@ -50,8 +51,8 @@ impl From<reqwest::Error> for Failure {
 }
 
 impl OpenRouter {
-    pub fn new(url: String, key: String, model: String) -> Self {
-        Self { http: reqwest::Client::new(), url, key, model }
+    pub fn new(url: String, key: String, models: Vec<String>) -> Self {
+        Self { http: reqwest::Client::new(), url, key, models }
     }
 
     /// Streams pieces of the answer. Dropping the stream cancels the request.
@@ -66,9 +67,12 @@ impl OpenRouter {
             .timeout(LIMIT)
             .bearer_auth(&self.key)
             .json(&json!({
-                "model": self.model,
+                "models": self.models,
+                // Only providers that neither keep nor train on questions.
+                "provider": {"data_collection": "deny"},
+                "reasoning": {"effort": "low", "exclude": true},
                 "stream": true,
-                "max_tokens": 600,
+                "max_tokens": 2000,
                 "temperature": 0.2,
                 "messages": [
                     {"role": "system", "content": system},

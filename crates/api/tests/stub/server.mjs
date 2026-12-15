@@ -8,10 +8,12 @@ createServer(async (req, res) => {
   if (req.url === "/aborted") return res.end(String(aborted));
   let body = "";
   for await (const chunk of req) body += chunk;
-  const { messages, stream } = JSON.parse(body);
+  const { messages, stream, provider, models } = JSON.parse(body);
   const prompt = messages.map((m) => m.content).join("\n");
   const mode = prompt.match(/stub:([\w-]+)/)?.[1] ?? "valid";
   if (!stream || req.headers.authorization !== "Bearer test-key") return res.writeHead(401).end();
+  // Visitors are promised that their questions are not collected.
+  if (provider?.data_collection !== "deny" || models?.join() !== "first,second") return res.writeHead(400).end();
   if (mode === "429") return res.writeHead(429).end("{}");
 
   res.writeHead(200, { "content-type": "text/event-stream" });
