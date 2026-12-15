@@ -1,5 +1,5 @@
-use std::collections::{HashMap, VecDeque};
-use std::net::IpAddr;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::net::{IpAddr, Ipv6Addr};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -12,6 +12,27 @@ use crate::error::ApiError;
 pub struct SolvePool {
     slots: Arc<Semaphore>,
     limit: Duration,
+    solving: Arc<Mutex<HashSet<IpAddr>>>,
+}
+
+/// One visitor's turn to solve. Dropping it lets them solve again.
+pub struct Turn {
+    visitor: IpAddr,
+    solving: Arc<Mutex<HashSet<IpAddr>>>,
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        self.solving.lock().unwrap_or_else(PoisonError::into_inner).remove(&self.visitor);
+    }
+}
+
+/// One IPv6 visitor usually owns a whole /64, so those addresses count as one.
+pub fn network(address: IpAddr) -> IpAddr {
+    match address.to_canonical() {
+        IpAddr::V6(v6) => Ipv6Addr::from_bits(v6.to_bits() & (u128::MAX << 64)).into(),
+        v4 => v4,
+    }
 }
 
 /// Stops a solve when its visitor has gone.
@@ -25,7 +46,16 @@ impl Drop for StopOnDrop {
 
 impl SolvePool {
     pub fn new(workers: usize, limit: Duration) -> Self {
-        Self { slots: Arc::new(Semaphore::new(workers)), limit }
+        Self { slots: Arc::new(Semaphore::new(workers)), limit, solving: Arc::default() }
+    }
+
+    /// Each visitor solves one thing at a time, so nobody can hold every slot alone.
+    pub fn turn(&self, visitor: IpAddr) -> Result<Turn, ApiError> {
+        let mut solving = self.solving.lock().unwrap_or_else(PoisonError::into_inner);
+        if !solving.insert(visitor) {
+            return Err(ApiError::Busy);
+        }
+        Ok(Turn { visitor, solving: self.solving.clone() })
     }
 
     /// `work` receives a check that turns false when it should stop.
@@ -89,5 +119,32 @@ impl QuestionLimits {
         let left = today.1 < self.per_day;
         today.1 += u32::from(left);
         left
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn seen(address: &str) -> IpAddr {
+        network(address.parse().unwrap())
+    }
+
+    #[test]
+    fn an_ipv6_visitor_cannot_rotate_addresses() {
+        assert_eq!(seen("2001:db8:1:2::1"), seen("2001:db8:1:2:ffff::9"));
+        assert_ne!(seen("2001:db8:1:2::1"), seen("2001:db8:1:3::1"));
+        assert_eq!(seen("::ffff:203.0.113.7"), seen("203.0.113.7"));
+        assert_ne!(seen("203.0.113.7"), seen("203.0.113.8"));
+    }
+
+    #[test]
+    fn a_visitor_solves_one_thing_at_a_time() {
+        let pool = SolvePool::new(2, HOUR);
+        let turn = pool.turn(seen("203.0.113.7")).unwrap();
+        assert!(matches!(pool.turn(seen("203.0.113.7")), Err(ApiError::Busy)));
+        assert!(pool.turn(seen("203.0.113.8")).is_ok());
+        drop(turn);
+        assert!(pool.turn(seen("203.0.113.7")).is_ok());
     }
 }

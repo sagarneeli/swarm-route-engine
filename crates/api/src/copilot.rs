@@ -15,6 +15,7 @@ use serde_json::json;
 
 use crate::citations::{is_supported, Fact, Sentences};
 use crate::error::ApiError;
+use crate::limits::network;
 use crate::openrouter::Failure;
 use crate::state::AppState;
 
@@ -50,11 +51,11 @@ pub async fn copilot(
     Ok(Sse::new(answer(state, scenario, question)).keep_alive(KeepAlive::default()))
 }
 
-/// Fly.io sets and overwrites this header, so visitors cannot forge it there.
-fn visitor(headers: &HeaderMap, extensions: &Extensions) -> IpAddr {
+/// The proxy in front, Fly.io or our nginx, must set this header itself.
+pub fn visitor(headers: &HeaderMap, extensions: &Extensions) -> IpAddr {
     let header = headers.get("fly-client-ip").and_then(|v| v.to_str().ok()?.parse().ok());
     let peer = extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip());
-    header.or(peer).unwrap_or(Ipv4Addr::UNSPECIFIED.into())
+    network(header.or(peer).unwrap_or(Ipv4Addr::UNSPECIFIED.into()))
 }
 
 fn event(name: &str, data: serde_json::Value) -> Result<Event, Infallible> {
@@ -113,7 +114,11 @@ fn answer(
                 let run = Scenario { settings, ..short.clone() };
                 let cost = match solve(&state, &run, vec![Algorithm::AntsWarm]).await {
                     Ok(report) => report.results[0].cost_s,
-                    Err(_) => None,
+                    // A busy or slow server says nothing about the ants, so this is not a fact.
+                    Err(_) => {
+                        yield step(&id, &label, &[], true);
+                        continue;
+                    }
                 };
                 let found = match cost {
                     Some(c) => format!("ants found {c:.1} seconds"),
