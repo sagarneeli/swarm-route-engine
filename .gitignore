@@ -6,6 +6,7 @@ dist
 !.env.example
 *.osm.pbf
 .superpowers/
+.claude/
 .DS_Store
 /.tools
 /web/src/engine/pkg

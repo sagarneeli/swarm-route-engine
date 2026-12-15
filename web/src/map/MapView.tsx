@@ -1,14 +1,15 @@
 import { PathStyleExtension, type PathStyleExtensionProps } from "@deck.gl/extensions";
 import { TripsLayer } from "@deck.gl/geo-layers";
-import { PathLayer } from "@deck.gl/layers";
+import { PathLayer, TextLayer } from "@deck.gl/layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
-import { Map, Marker } from "maplibre-gl";
+import { Map, Marker, type MapMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import type { EngineClient } from "../engine/client";
-import { LAP_MS, useApp, type App, type State } from "../state/store";
-import { cityOf, type Frame, type LonLat } from "../types";
+import { LAP_MS, useApp, type App, type Slowdown, type State, type Tool } from "../state/store";
+import { bestResult, roadStates } from "../state/summary";
+import { cityOf, type Effect, type Frame, type LonLat } from "../types";
 import { Collar } from "./Collar";
-import { antTrips, joinRoads, roadShape, strongRoads, type Trip } from "./layers";
+import { antTrips, joinRoads, nearestRoad, roadShape, strongRoads, type Trip } from "./layers";
 import { emberAt, PALETTES } from "./palette";
 import { FIRST_LABEL, mapStyle } from "./style";
 
@@ -16,12 +17,24 @@ const dashes = new PathStyleExtension({ dash: true });
 /** How much of a lap an ant's tail covers. */
 const TAIL = 0.07;
 const below = { beforeId: FIRST_LABEL };
+/** How far from a road a click may land, in pixels. */
+const REACH = 16;
+const SLOWDOWNS: Slowdown[] = [1.5, 2, 3, 5];
+
+const HINTS: Record<Exclude<Tool, "pan">, string> = {
+  start: "Choose a street for the start.",
+  finish: "Choose a street for the finish.",
+  stop: "Choose streets to add stops.",
+  close: "Choose a road to close. Choose it again to reopen it.",
+  slow: "Choose a road to slow.",
+};
 
 export function MapView({ app, client }: { app: App; client: EngineClient }) {
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [failed, setFailed] = useState(false);
-  const { tool, points, basemapFailed, city, loading } = useApp(app);
+  const { tool, points, basemapFailed, city, loading, scenario, slowBy, oneWay } = useApp(app);
+  const deliveries = scenario?.mode.type === "deliveries";
 
   useEffect(() => {
     let view: ReturnType<typeof draw>;
@@ -40,23 +53,24 @@ export function MapView({ app, client }: { app: App; client: EngineClient }) {
   }, [app, client]);
 
   useEffect(() => {
-    if (!map || points.length !== 2) return;
-    const ends = ["from", "to"] as const;
+    if (!map) return;
     const markers = points.map((point, i) => {
       const element = document.createElement("div");
-      element.className = `station ${ends[i]}`;
-      element.title = i === 0 ? "Start. Drag to move." : "Finish. Drag to move.";
+      const name = i === 0 ? "Start" : deliveries ? `Stop ${i}` : "Finish";
+      element.className = `station ${i === 0 ? "start" : deliveries ? "stop" : "finish"}`;
+      element.title = `${name}. Drag to move.`;
+      if (deliveries && i > 0) element.textContent = String(i);
       const marker = new Marker({ element, draggable: true }).setLngLat(point).addTo(map);
-      element.setAttribute("aria-label", i === 0 ? "Start" : "Finish");
+      element.setAttribute("aria-label", name);
       marker.on("dragend", async () => {
-        await app.movePoint(ends[i], marker.getLngLat().toArray());
+        await app.movePoint(i, marker.getLngLat().toArray());
         // A rejected point goes back to where it was.
         if (app.get().points === points) marker.setLngLat(point);
       });
       return marker;
     });
     return () => markers.forEach((m) => m.remove());
-  }, [map, points, app]);
+  }, [map, points, deliveries, app]);
 
   return (
     <section className="map" aria-label={`Map of ${cityOf(city).name}`} data-tool={tool} aria-busy={loading !== null}>
@@ -68,7 +82,29 @@ export function MapView({ app, client }: { app: App; client: EngineClient }) {
           beside this message.
         </p>
       )}
-      {tool !== "pan" && <p className="hint">Choose a street for the {tool === "from" ? "start" : "finish"}.</p>}
+      {tool !== "pan" && (
+        <div className="hint">
+          <p>{HINTS[tool]}</p>
+          {tool === "slow" && (
+            <label>
+              Times slower
+              <select value={slowBy} onChange={(e) => app.setSlowBy(Number(e.target.value) as Slowdown)}>
+                {SLOWDOWNS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}x
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {(tool === "slow" || tool === "close") && (
+            <label>
+              <input type="checkbox" checked={oneWay} onChange={(e) => app.setOneWay(e.target.checked)} />
+              One direction only
+            </label>
+          )}
+        </div>
+      )}
       <p className="credit">
         {basemapFailed && "Water and street names are unavailable. "}
         <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://openmaptiles.org">© OpenMapTiles</a>{" "}
@@ -76,6 +112,11 @@ export function MapView({ app, client }: { app: App; client: EngineClient }) {
       </p>
     </section>
   );
+}
+
+function middleOf(shape: Float32Array): [number, number] {
+  const p = Math.floor((shape.length / 2 - 1) / 2) * 2;
+  return [(shape[p] + shape[p + 2]) / 2, (shape[p + 1] + shape[p + 3]) / 2];
 }
 
 /** The trip, with room for ants to wander. */
@@ -96,6 +137,7 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   let trips: Trip[] = [];
   let lapStarted = 0;
   let next = 0;
+  let hovered: number | null = null;
 
   const bounds = cityOf(first.city).bbox;
   const padding = { top: 40, bottom: 40, left: 40, right: 40 };
@@ -117,13 +159,16 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   map.addControl(overlay);
 
   function layers(lap: number) {
-    const { info, theme, ants, exact, scenario, options } = { ...app.get(), options: app.options };
+    const { info, theme, ants, exact, scenario, history, tool } = app.get();
     if (!info || scenario?.city !== info.id) return [];
     const { roads } = info;
     const p = PALETTES[theme];
     const line = { capRounded: true, jointRounded: true, positionFormat: "XY", _pathType: "open" } as const;
     const bestRoute = ants?.edges.length ? [joinRoads(ants.edges, roads)] : [];
-    const exactRoute = exact?.results[0].edges.length ? [joinRoads(exact.results[0].edges, roads)] : [];
+    const best = exact && bestResult(exact);
+    const exactRoute = best?.edges.length ? [joinRoads(best.edges, roads)] : [];
+    const changed = [...roadStates(scenario.changes, history.length)];
+    const hover = hovered !== null && (tool === "close" || tool === "slow") ? [hovered] : [];
     return [
       new PathLayer<number>({
         ...line,
@@ -174,11 +219,37 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         capRounded: false,
         updateTriggers: { getColor: theme },
       }),
+      new PathLayer<[number, Effect], PathStyleExtensionProps<[number, Effect]>>({
+        ...line,
+        ...below,
+        id: "changed",
+        data: changed,
+        getPath: ([road]) => roadShape(roads, road),
+        getColor: p.mark,
+        getWidth: 5,
+        widthUnits: "pixels",
+        capRounded: false,
+        // Closed roads are solid and slowed roads are dotted.
+        getDashArray: ([, effect]) => (effect === "blocked" ? [1, 0] : [1, 1]),
+        extensions: [dashes],
+        updateTriggers: { getColor: theme },
+      }),
+      new PathLayer<number>({
+        ...line,
+        ...below,
+        id: "hover",
+        data: hover,
+        getPath: (road: number) => roadShape(roads, road),
+        getColor: [...p.mark, 150],
+        getWidth: 9,
+        widthUnits: "pixels",
+        updateTriggers: { getColor: theme },
+      }),
       new TripsLayer<Trip>({
         ...line,
         ...below,
         id: "ants",
-        data: options.reducedMotion ? [] : trips,
+        data: app.options.reducedMotion ? [] : trips,
         getPath: (d) => d.path as never,
         getTimestamps: (d) => d.times,
         getColor: p.ant,
@@ -189,6 +260,21 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
         fadeTrail: true,
         visible: lap < 1,
         updateTriggers: { getColor: theme },
+      }),
+      new TextLayer<[number, Effect]>({
+        id: "change-labels",
+        // Two directions of one road share a label.
+        data: changed.filter(([road]) => !changed.some(([r]) => r === roads.reverse[road] && r < road)).slice(0, 60),
+        getPosition: ([road]) => middleOf(roadShape(roads, road)),
+        getText: ([, effect]) => (typeof effect === "object" ? `${effect.slowed}x` : "Closed"),
+        getSize: 12,
+        getColor: PALETTES[theme].casing,
+        background: true,
+        getBackgroundColor: p.mark,
+        backgroundPadding: [5, 2, 5, 2],
+        fontFamily: "IBM Plex Sans",
+        fontWeight: 600,
+        updateTriggers: { getColor: theme, getBackgroundColor: theme },
       }),
     ];
   }
@@ -215,22 +301,40 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
   function sync() {
     const state = app.get();
     if (state.theme !== (shown.theme ?? first.theme)) map.setStyle(mapStyle(state.theme));
-    if (state.scenario !== shown.scenario) {
+    if (state.run !== shown.run) {
       heat = [];
       trips = [];
     }
-    if (state.info && state.points.length && state.info !== shown.info) {
+    if (state.points.length && state.view !== shown.view) {
       map.fitBounds(around(state.points), { padding, animate: false });
-      shown = { ...shown, info: state.info };
+      shown = { ...shown, view: state.view };
     }
-    shown = { ...shown, theme: state.theme, scenario: state.scenario };
+    shown = { ...shown, theme: state.theme, run: state.run };
     schedule();
   }
 
   map.on("load", schedule);
+  const roadAt = (e: MapMouseEvent) => {
+    const { info } = app.get();
+    const metersPerPixel = (40_075_017 * Math.cos((e.lngLat.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+    return info && nearestRoad(info.roads, e.lngLat.toArray(), REACH * metersPerPixel);
+  };
   map.on("click", (e) => {
+    const { tool, slowBy } = app.get();
+    const place = e.lngLat.toArray();
+    if (tool === "start") void app.movePoint(0, place);
+    if (tool === "finish") void app.movePoint(1, place);
+    if (tool === "stop") void app.addStop(place);
+    if (tool !== "close" && tool !== "slow") return;
+    const road = roadAt(e);
+    if (road !== null) app.toggleRoad(road, tool === "close" ? "blocked" : { slowed: slowBy });
+  });
+  map.on("mousemove", (e) => {
     const { tool } = app.get();
-    if (tool !== "pan") void app.movePoint(tool, e.lngLat.toArray());
+    const road = tool === "close" || tool === "slow" ? roadAt(e) : null;
+    if (road === hovered) return;
+    hovered = road;
+    schedule();
   });
   map.on("error", (e) => {
     console.warn(e.error.message);
