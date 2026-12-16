@@ -4,8 +4,9 @@ RUN apk add --no-cache musl-dev
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/src/target \
+# Both images build at once, so each needs its own cache.
+RUN --mount=type=cache,id=api-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=api-target,target=/src/target \
     cargo build --release --locked -p api && cp target/release/api /api
 
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab

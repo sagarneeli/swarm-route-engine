@@ -5,8 +5,9 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 COPY scripts/build-wasm.sh scripts/
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/src/target \
+# Both images build at once, so each needs its own cache.
+RUN --mount=type=cache,id=web-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=web-target,target=/src/target \
     --mount=type=cache,target=/src/.tools \
     mkdir -p web/src/engine && scripts/build-wasm.sh
 
