@@ -35,7 +35,7 @@ export function Progress({ app }: { app: App }) {
   const { settings, mode, changes } = scenario;
   const lap = history.at(-1);
   const link = encodeLink(scenario);
-  const { bestName } = summarize(mode, exact, state.ants, status);
+  const { otherName } = summarize(mode, exact, state.ants, status);
   const cold = comparison?.results.find((r) => r.algorithm === "antsCold")?.history ?? null;
   const searched = exact?.results.filter((r) => r.work > 0) ?? [];
   const checking = verdict?.kind === "checking" || verdict?.kind === "waking";
@@ -52,7 +52,7 @@ export function Progress({ app }: { app: App }) {
   return (
     <>
       {history.length > 0 && (
-        <Convergence laps={settings.iterations} kept={history} cleared={cold} best={bestByLap} bestName={capital(bestName)} />
+        <Convergence laps={settings.iterations} kept={history} cleared={cold} best={bestByLap} bestName={capital(otherName)} />
       )}
       {comparison ? (
         <Recoveries app={app} />

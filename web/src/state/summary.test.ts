@@ -31,3 +31,8 @@ test("13 stops say best known", () => {
   expect(tour(13, null, 104, 100).rows.map((r) => r.gap)).toEqual(["best known", "+4.0%"]);
   expect(JSON.stringify(s)).not.toContain("optimal");
 });
+
+test("the chart only calls a line the best when an exact method proved it", () => {
+  expect(tour(12, 100, 110, 100).otherName).toBe("optimal order");
+  expect(tour(13, null, 104, 100).otherName).toBe("Nearest first");
+});
