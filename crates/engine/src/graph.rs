@@ -286,13 +286,24 @@ impl Graph {
     }
 
     /// The nearer end of the closest road within `max_m` meters.
+    /// Roads whose ends are both more than twice that far away do not count,
+    /// because using them would move the point across town.
     // ponytail: linear scan over every road per click, add a grid if it ever runs per frame
     pub fn nearest(&self, lon: f64, lat: f64, max_m: f64) -> Option<NodeId> {
         let meters = EARTH_RADIUS_M.to_radians();
         let squeeze = libm::cos(lat.to_radians());
         // The area is small, so a flat map around the click is accurate enough.
         let flat = |[x, y]: [f64; 2]| [(x - lon) * meters * squeeze, (y - lat) * meters];
-        let (_, road) = (0..self.edge_count() as EdgeId)
+        let nearer_end = |e| {
+            let away = |n| (haversine_m(self.position(n), [lon, lat]), n);
+            let (tail, head) = (away(self.tail(e)), away(self.head(e)));
+            if tail.0 <= head.0 {
+                tail
+            } else {
+                head
+            }
+        };
+        (0..self.edge_count() as EdgeId)
             .map(|e| {
                 let mut a = flat(self.position(self.tail(e)));
                 let shape = self.shape(e).iter().map(|&[x, y]| [x.into(), y.into()]);
@@ -304,10 +315,10 @@ impl Graph {
                 (closest, e)
             })
             .filter(|(d, _)| *d <= max_m)
-            .min_by(|a, b| a.0.total_cmp(&b.0))?;
-        let away = |n| haversine_m(self.position(n), [lon, lat]);
-        let (tail, head) = (self.tail(road), self.head(road));
-        Some(if away(tail) <= away(head) { tail } else { head })
+            .map(|(d, e)| (d, nearer_end(e)))
+            .filter(|(_, (away, _))| *away <= 2.0 * max_m)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, (_, node))| node)
     }
 
     fn distance_m(&self, a: NodeId, b: NodeId) -> f64 {

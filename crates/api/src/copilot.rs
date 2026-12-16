@@ -275,8 +275,10 @@ impl Facts {
         let (best, trip) = match s.mode {
             Mode::Route { .. } => (cost(Algorithm::Dijkstra), "route"),
             Mode::Deliveries { .. } => {
-                let best = cost(Algorithm::ExactTour);
-                (best.or(cost(Algorithm::NearestImproved)), "delivery tour")
+                let known =
+                    [Algorithm::NearestImproved, Algorithm::AntsWarm].into_iter().filter_map(cost);
+                // Too many stops for an exact answer, so the quickest tour found by any method counts.
+                (cost(Algorithm::ExactTour).or(known.reduce(f64::min)), "delivery tour")
             }
         };
         let Some(best) = best else {
@@ -285,7 +287,8 @@ impl Facts {
         };
         let title = if report.proven_optimal { "best possible" } else { "best known" };
         ids.push(self.add(format!("The {title} {trip} takes {best:.1} seconds")));
-        if let Some(near) = cost(Algorithm::NearestImproved).filter(|_| report.proven_optimal) {
+        let near = cost(Algorithm::NearestImproved);
+        if let Some(near) = near.filter(|&n| report.proven_optimal || n > best + 1e-6) {
             ids.push(self.add(format!(
                 "Going to the nearest stop and then improving the order takes {near:.1} seconds"
             )));
@@ -383,6 +386,38 @@ fn computed(facts: &[Fact], better: Option<&[String]>) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{close_after, computed, full_run_wins, worth_proposing, Facts, IterationStats};
+    use engine::{AcoSettings, Algorithm, AlgorithmResult, Mode, RunReport, Scenario};
+
+    #[test]
+    fn the_best_known_tour_can_come_from_the_ants() {
+        let result = |algorithm, cost| AlgorithmResult {
+            algorithm,
+            cost_s: Some(cost),
+            edges: vec![],
+            order: None,
+            work: 0,
+            history: vec![],
+        };
+        let scenario = Scenario {
+            city: "manhattan".into(),
+            graph_hash: String::new(),
+            mode: Mode::Deliveries { start: 0, stops: (1..15).collect(), return_to_start: true },
+            settings: AcoSettings::default(),
+            changes: vec![],
+        };
+        let report = RunReport {
+            results: vec![
+                result(Algorithm::NearestImproved, 3899.1),
+                result(Algorithm::AntsWarm, 3429.2),
+            ],
+            proven_optimal: false,
+        };
+        let mut facts = Facts::default();
+        facts.describe(&scenario, &report);
+        let said: Vec<_> = facts.0.iter().map(|f| f.text.as_str()).collect();
+        assert_eq!(said[0], "The best known delivery tour takes 3429.2 seconds.");
+        assert!(said[1].ends_with("improving the order takes 3899.1 seconds."), "{said:?}");
+    }
 
     #[test]
     fn getting_close_before_the_last_road_change_does_not_count() {

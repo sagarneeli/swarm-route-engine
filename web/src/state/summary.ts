@@ -13,6 +13,8 @@ export interface Summary {
   bestS: number | null | undefined;
   /** What the lowest time is called, such as "optimal order". */
   bestName: string;
+  /** What the quickest answer without ants is called. Past 12 stops, ants may beat it. */
+  otherName: string;
   rows: Row[];
 }
 
@@ -49,7 +51,8 @@ export function summarize(
   const proven = report?.provenOptimal ?? false;
   const title = proven ? (route ? "best" : "optimal") : "best known";
   const bestName = `${title} ${route ? "route" : "order"}`;
-  if (!report) return { headline: "Measuring the trip.", bestS: undefined, bestName, rows: [] };
+  const otherName = proven || route ? bestName : NAMES.nearestImproved!;
+  if (!report) return { headline: "Measuring the trip.", bestS: undefined, bestName, otherName, rows: [] };
 
   const other = bestResult(report)?.costS ?? null;
   const ours = ants?.costS ?? null;
@@ -64,7 +67,7 @@ export function summarize(
     // Past 12 stops there is no exact answer to list.
     ...report.results.filter((r) => route || r.costS !== null).map((r) => row(r, NAMES[r.algorithm]!)),
   ];
-  return { headline: headline(), bestS, bestName, rows };
+  return { headline: headline(), bestS, bestName, otherName, rows };
 
   function headline() {
     if (bestS === null) return `No route connects these ${route ? "points" : "stops"}.`;

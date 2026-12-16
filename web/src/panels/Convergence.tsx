@@ -30,7 +30,8 @@ export function Convergence({ laps, kept, cleared, best, bestName }: Props) {
   if (!known.length) return null;
 
   const low = Math.min(...known);
-  const high = Math.max(...known, low * 1.05);
+  // At least a second apart, so a trip that takes no time still has a scale.
+  const high = Math.max(...known, low * 1.05, low + 1);
   const pad = (high - low) * 0.08;
   const x = (n: number) => LEFT + ((n - 1) / Math.max(1, laps - 1)) * (W - LEFT - RIGHT);
   const y = (c: number) => TOP + ((high + pad - c) / (high - low + 2 * pad)) * (H - TOP - BOTTOM);

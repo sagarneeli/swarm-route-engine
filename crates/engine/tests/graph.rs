@@ -156,3 +156,16 @@ fn a_click_in_the_middle_of_a_long_road_finds_its_nearer_end() {
     assert_eq!(g.nearest(600.0 * m, 20.0 * m, 250.0), Some(1));
     assert_eq!(g.nearest(400.0 * m, 300.0 * m, 250.0), None);
 }
+
+#[test]
+fn a_click_never_moves_a_point_across_town() {
+    let m = 1.0 / 111_195.0;
+    let long = [(0.0, 0.0), (3000.0, 0.0)];
+    let g = common::small(&long, &[(0, 1, 60.0), (1, 0, 60.0)]);
+    assert_eq!(g.nearest(1500.0 * m, 20.0 * m, 250.0), None, "both ends are 1.5 km away");
+
+    // A street a little farther away than the long road, but with an end close by.
+    let nodes = [long[0], long[1], (1500.0, 120.0), (1600.0, 120.0)];
+    let g = common::small(&nodes, &[(0, 1, 60.0), (1, 0, 60.0), (2, 3, 9.0), (3, 2, 9.0)]);
+    assert_eq!(g.nearest(1500.0 * m, 20.0 * m, 250.0), Some(2));
+}

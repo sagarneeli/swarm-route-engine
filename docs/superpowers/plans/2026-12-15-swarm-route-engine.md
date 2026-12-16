@@ -401,4 +401,5 @@ interface Frame { runId: number; stats: IterationStats; pheromone: Float32Array;
 - [ ] **Step 3:** Run smoke tests on the live URLs: five cities, three scenarios, Verify on server, one real copilot answer and the API-asleep path. Expected: PASS.
 - [ ] **Step 4:** Measure live latency and first copilot text. Record p50, p95, p99, hardware and date.
 - [ ] **Step 5:** The owner opens the live site on the Pixel 10a with `?perf=1`, which displays frame times. Expected p95 with at least 75 ants: at most 33 ms.
-- [ ] **Step 6:** Write the README with the live link, GIF, screenshots, diagrams, city comparison, benchmarks, limitations, one-command setup, and GitHub and LinkedIn links.- [ ] **Step 7:** Test a rollback once. Then deliver the live URL, repo, benchmark summary, demo guide and LinkedIn copy, and wait for confirmation before the next project.
+- [ ] **Step 6:** Write the README with the live link, GIF, screenshots, diagrams, city comparison, benchmarks, limitations, one-command setup, and GitHub and LinkedIn links.
+- [ ] **Step 7:** Test a rollback once. Then deliver the live URL, repo, benchmark summary, demo guide and LinkedIn copy, and wait for confirmation before the next project.
