@@ -80,7 +80,7 @@ typography:
     fontSize: "0.6875rem"
     fontWeight: 400
 rounded:
-  control: "6px"
+  control: "10px"
 spacing:
   xs: "0.375rem"
   sm: "0.5rem"
@@ -227,7 +227,7 @@ The system is flat. The page, controls and inputs are separated by tone and 1px 
 
 ## Shapes
 
-Controls have gently rounded corners (6px). The map and its frame are square, as a printed sheet would be. Tables and lists have no outer box and use only a 1px line under each row.
+Controls have rounded corners (10px), and open menus 14px. The map and its frame are square, as a printed sheet would be. Tables and lists have no outer box and use only a 1px line under each row.
 
 Map markers are told apart by shape. The start is a circle, the finish is a square with a filled center, and delivery stops are numbered rounded squares. All three are 1.5rem wide with an ink border.
 
@@ -237,20 +237,21 @@ Icons are 1.125rem outlines with a 1.75 stroke.
 
 ### Buttons
 Plain, quiet and the same height everywhere.
-- **Shape:** gently rounded (6px), at least 2.5rem tall, with a 1px Rule border on Sheet.
+- **Shape:** rounded (10px), at least 2.5rem tall, with a 1px Rule border on Sheet. A press shrinks the button slightly.
 - **Primary:** Ink fill with Sheet text at weight 600, and at least 7.5rem wide so its label can change without moving its neighbors. Only the run control uses it.
-- **Hover / Focus:** the fill moves to Field and the border to Soft Ink over 150ms. Keyboard focus adds a 2px Survey Blue outline with a 2px offset.
-- **Pressed:** an active map tool takes the same Ink fill as the primary button.
+- **Hover / Focus:** the fill moves to Field and the border darkens over 150ms. Keyboard focus adds a 2px Survey Blue outline with a 2px offset.
+- **Tools:** the map tools share one tray with 13px corners and no borders of their own. An active tool takes the same Ink fill as the primary button.
 - **Disabled:** Soft Ink text at 60% opacity.
 - **Icon only:** a 2.5rem square with an accessible name.
 
 ### Inputs / Fields
-- **Menus:** native selects styled like buttons. The city and trip menus use weight 600.
-- **Text fields:** Field background with a 1px Soft Ink border, which is stronger than a button's so the entry area is clear.
+- **Menus:** real select elements with a drawn arrow. The city and trip menus use weight 600. An open menu is a floating Field sheet with 14px corners, 2.5rem rows and a check mark. Browsers that cannot style an open menu show their own.
+- **Checkboxes:** 1.25rem with 6px corners, filled with Ink when checked.
+- **Text fields:** Field background with a 1px border, which is stronger than a button's so the entry area is clear.
 - **Labels:** above the field at weight 600. Compact settings place the label on the left and a right-aligned 6.5rem input on the right.
 
 ### Navigation
-Three text tabs sit on a 1px rule with a 1.25rem gap. The selected tab has Ink text at weight 600 and a 2px Ink underline. Tabs are 2.75rem tall and move with the arrow keys.
+Three equal tabs share a tray like the map tools. The selected tab sits on Field with Ink text at weight 600. They move with the arrow keys.
 
 ### Comparison Table
 The main result. Each row has a line sample, a method name, a drive time and the gap to the best result. Names align left and numbers align right. The line sample matches the map and chart: 5px solid for ants, 3px dashed for exact methods, 3px dotted for a cleared trail.
@@ -283,6 +284,6 @@ Small numbered buttons inside an answer (at least 1.5rem square, weight 600). Ea
 ### Don't:
 - **Don't** use Ember or Faded Olive for buttons, links or decoration.
 - **Don't** rely on color alone to identify a method, marker or road change.
-- **Don't** put results in cards or add shadows outside the map.
+- **Don't** put results in cards or add shadows outside the map. Open menus and the selected tab are the exceptions.
 - **Don't** set interface text in monospace.
 - **Don't** cover or hide the map credit.
