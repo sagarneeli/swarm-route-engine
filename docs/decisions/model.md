@@ -2,7 +2,10 @@
 
 Decided 2026-12-15 from models then free on OpenRouter.
 
-**Choice:** `meta/muse-ember-1.1:free`, then `google/gemma-4-31b-it:free` if it is unavailable.
+**Choice since 2026-12-16:** `z-ai/glm-5.3:free`, then `google/gemma-4-31b-it:free` if it is unavailable.
+The first choice, Muse Ember 1.1, lost its free version. GLM 5.3 answered one of two trial questions here with every sentence supported. The other fell back to computed facts.
+
+The table shows the first comparison, from 2026-12-15.
 Every request sets `data_collection: deny`, so OpenRouter uses only providers that do not collect prompts.
 
 Each model explained the same Boston facts. A sentence passes when it cites a fact and takes all its numbers from the facts it cites.

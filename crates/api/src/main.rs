@@ -23,7 +23,7 @@ fn main() -> Result<(), Failure> {
     let model = (!key.is_empty()).then(|| ModelConfig {
         url: setting("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
         key,
-        models: setting("OPENROUTER_MODEL", "meta/muse-ember-1.1:free,google/gemma-4-31b-it:free")
+        models: setting("OPENROUTER_MODEL", "z-ai/glm-5.3:free,google/gemma-4-31b-it:free")
             .split(',')
             .map(|m| m.trim().to_owned())
             .collect(),
@@ -38,7 +38,7 @@ fn main() -> Result<(), Failure> {
         solve_limit: Duration::from_secs(setting("SOLVE_LIMIT_SECONDS", "2").parse()?),
         visitor_header: setting("VISITOR_HEADER", "x-visitor-address").parse()?,
         model,
-        daily_answers: setting("COPILOT_DAILY_LIMIT", "40").parse()?,
+        daily_answers: setting("COPILOT_DAILY_LIMIT", "25").parse()?,
     };
     serve(port, config)
 }
