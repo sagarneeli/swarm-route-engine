@@ -81,7 +81,7 @@ export function Copilot({ app, copilot }: { app: App; copilot: Store }) {
           )}
         </div>
       </form>
-      {state.waking && <p role="status">The server is waking up. This can take a few seconds.</p>}
+      {state.waking && <p role="status">The server is waking up. This can take about a minute.</p>}
       {status === "failed" && state.message && <p role="alert">{state.message}</p>}
       {steps.length > 0 && (
         <details open={asking || undefined}>

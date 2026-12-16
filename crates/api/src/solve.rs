@@ -44,7 +44,7 @@ pub async fn solve(
         Mode::Route { .. } => "route",
         Mode::Deliveries { .. } => "deliveries",
     };
-    let turn = state.pool.turn(visitor(&headers, &extensions))?;
+    let turn = state.pool.turn(visitor(&state.visitor_header, &headers, &extensions))?;
     let (report, seconds) = state
         .pool
         .run(move |keep_going| {

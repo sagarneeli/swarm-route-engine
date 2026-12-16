@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use axum::http::HeaderName;
 use engine::Graph;
 
 use crate::limits::{QuestionLimits, SolvePool};
@@ -15,6 +16,8 @@ pub struct Config {
     /// How many solves may run at once.
     pub solve_workers: usize,
     pub solve_limit: Duration,
+    /// Holds the visitor's address. The proxy in front must always overwrite it.
+    pub visitor_header: HeaderName,
     /// Without this, the copilot gives computed answers only.
     pub model: Option<ModelConfig>,
     /// Model answers allowed per day, across all visitors.
@@ -41,6 +44,7 @@ impl std::error::Error for StartError {}
 pub struct AppState {
     pub graphs: BTreeMap<String, Arc<Graph>>,
     pub pool: SolvePool,
+    pub visitor_header: HeaderName,
     pub metrics: Metrics,
     pub questions: QuestionLimits,
     pub model: Option<OpenRouter>,
@@ -68,6 +72,7 @@ impl AppState {
         Ok(Self {
             graphs,
             pool: SolvePool::new(config.solve_workers, config.solve_limit),
+            visitor_header: config.visitor_header,
             metrics: Metrics::new(),
             questions: QuestionLimits::new(config.daily_answers),
             model: config.model.map(|m| OpenRouter::new(m.url, m.key, m.models)),

@@ -13,13 +13,15 @@ function verdictText(v: Verdict): string {
     case "checking":
       return "Rerunning on the server.";
     case "waking":
-      return "The server is waking up. This can take a few seconds.";
+      return "The server is waking up. This can take about a minute.";
     case "match":
       return `The server got exactly the same time, in ${took(v.ms)}.`;
     case "mismatch":
       return `The server got a different time, in ${took(v.ms)}. That should not happen.`;
     case "busy":
       return "The server is busy. Try again in a moment.";
+    case "too-long":
+      return "This run is too long for the server to check. Try fewer ants or laps.";
     case "old-map":
       return "The server has a different version of this map, so it cannot check the run.";
     case "unavailable":

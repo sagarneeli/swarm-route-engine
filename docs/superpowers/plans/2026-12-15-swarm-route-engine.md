@@ -396,7 +396,9 @@ interface Frame { runId: number; stats: IterationStats; pheromone: Float32Array;
 
 **Files:** Create `fly.toml`, `web/vercel.json`, `README.md`, `docs/{architecture,demo-guide,linkedin}.md`.
 
-- [ ] **Step 1:** The owner signs in to Fly.io and Vercel, then adds deploy tokens and the OpenRouter key as secrets. Never ask for them in chat.
+**Hosting change, approved by the owner:** the API runs on Render's free plan instead of Fly.io. `render.yaml` replaces `fly.toml` and `deploy.yml`.
+
+- [ ] **Step 1:** The owner signs in to Render and Vercel, then adds deploy tokens and the OpenRouter key as secrets. Never ask for them in chat.
 - [ ] **Step 2:** Show the owner the current Fly.io price. After they agree, deploy one small machine that stops when idle, then the web app.
 - [ ] **Step 3:** Run smoke tests on the live URLs: five cities, three scenarios, Verify on server, one real copilot answer and the API-asleep path. Expected: PASS.
 - [ ] **Step 4:** Measure live latency and first copilot text. Record p50, p95, p99, hardware and date.

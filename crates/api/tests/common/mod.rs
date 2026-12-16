@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use api::{app, Config};
 use axum::body::Body;
-use axum::http::{HeaderMap, Request, StatusCode};
+use axum::http::{HeaderMap, HeaderName, Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
 use serde_json::{json, Value};
@@ -19,6 +19,7 @@ pub fn config() -> Config {
         solve_workers: 2,
         // Tests run unoptimized, so the real limit would be too tight.
         solve_limit: Duration::from_secs(60),
+        visitor_header: HeaderName::from_static("x-visitor-address"),
         model: None,
         daily_answers: 0,
     }
@@ -66,7 +67,7 @@ pub async fn post(app: &Router, path: &str, body: impl Into<Body>) -> Reply {
     let request = Request::post(path)
         .header("content-type", "application/json")
         .header("origin", SITE)
-        .header("fly-client-ip", "203.0.113.77")
+        .header("x-visitor-address", "203.0.113.77")
         .header("x-forwarded-for", "203.0.113.77");
     send(app, request.body(body.into()).unwrap()).await
 }

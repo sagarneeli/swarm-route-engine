@@ -100,7 +100,7 @@ export function createCopilot(app: App, fetcher: typeof fetch = fetch) {
     const request = (current = new AbortController());
     const live = () => current === request;
     set({ ...EMPTY, status: "asking", question, asked: scenario });
-    // The server sleeps when idle and takes a few seconds to start.
+    // The server sleeps when idle and takes about a minute to start.
     const waking = setTimeout(() => live() && set({ waking: true }), 2500);
     try {
       const reply = await fetcher(`${API_URL}/v1/copilot`, {

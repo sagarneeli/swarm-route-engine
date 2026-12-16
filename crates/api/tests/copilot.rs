@@ -55,7 +55,7 @@ impl Stack {
     async fn ask(&self, visitor: &str, question: &str, scenario: Value) -> reqwest::Response {
         reqwest::Client::new()
             .post(format!("{}/v1/copilot", self.api))
-            .header("fly-client-ip", visitor)
+            .header("x-visitor-address", visitor)
             .json(&json!({"scenario": scenario, "question": question}))
             .send()
             .await

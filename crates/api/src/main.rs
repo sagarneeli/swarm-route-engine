@@ -35,7 +35,8 @@ fn main() -> Result<(), Failure> {
             .map(|o| o.trim().to_owned())
             .collect(),
         solve_workers: setting("SOLVE_WORKERS", "2").parse()?,
-        solve_limit: Duration::from_secs(2),
+        solve_limit: Duration::from_secs(setting("SOLVE_LIMIT_SECONDS", "2").parse()?),
+        visitor_header: setting("VISITOR_HEADER", "x-visitor-address").parse()?,
         model,
         daily_answers: setting("COPILOT_DAILY_LIMIT", "40").parse()?,
     };

@@ -1,0 +1,25 @@
+# The API on Render's free plan. The website is on Vercel, see vercel.json.
+services:
+  - type: web
+    name: swarm-route-engine-api
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    dockerfilePath: ./crates/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    # Deploys only after every GitHub check on main has passed.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Asked for once in the dashboard, and never stored here.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://swarm-route-engine.vercel.app
+      # Render's edge sets this header itself.
+      - key: VISITOR_HEADER
+        value: cf-connecting-ip
+      # The free plan has a tenth of a processor.
+      - key: SOLVE_LIMIT_SECONDS
+        value: "20"

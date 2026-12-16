@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{ConnectInfo, State};
-use axum::http::{Extensions, HeaderMap};
+use axum::http::{Extensions, HeaderMap, HeaderName};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::Json;
 use engine::{
@@ -49,13 +49,13 @@ pub async fn copilot(
     }
     let graph = state.graphs.get(&scenario.city).ok_or(ApiError::UnknownCity)?;
     scenario.validate(graph)?;
-    state.questions.admit(visitor(&headers, &extensions))?;
+    state.questions.admit(visitor(&state.visitor_header, &headers, &extensions))?;
     Ok(Sse::new(answer(state, scenario, question)).keep_alive(KeepAlive::default()))
 }
 
-/// The proxy in front, Fly.io or our nginx, must set this header itself.
-pub fn visitor(headers: &HeaderMap, extensions: &Extensions) -> IpAddr {
-    let header = headers.get("fly-client-ip").and_then(|v| v.to_str().ok()?.parse().ok());
+/// The proxy in front must set the header `name` itself, or visitors could pick their address.
+pub fn visitor(name: &HeaderName, headers: &HeaderMap, extensions: &Extensions) -> IpAddr {
+    let header = headers.get(name).and_then(|v| v.to_str().ok()?.parse().ok());
     let peer = extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip());
     network(header.or(peer).unwrap_or(Ipv4Addr::UNSPECIFIED.into()))
 }
@@ -385,6 +385,20 @@ fn computed(facts: &[Fact], better: Option<&[String]>) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_visitor_comes_only_from_the_header_the_host_sets() {
+        let mut headers = axum::http::HeaderMap::new();
+        headers.insert("cf-connecting-ip", "203.0.113.7".parse().unwrap());
+        headers.insert("x-visitor-address", "198.51.100.9".parse().unwrap());
+        let seen = |name: &'static str| {
+            let name = axum::http::HeaderName::from_static(name);
+            super::visitor(&name, &headers, &Default::default()).to_string()
+        };
+        assert_eq!(seen("cf-connecting-ip"), "203.0.113.7");
+        assert_eq!(seen("x-visitor-address"), "198.51.100.9");
+        assert_eq!(seen("x-missing"), "0.0.0.0");
+    }
+
     use super::{close_after, computed, full_run_wins, worth_proposing, Facts, IterationStats};
     use engine::{AcoSettings, Algorithm, AlgorithmResult, Mode, RunReport, Scenario};
 

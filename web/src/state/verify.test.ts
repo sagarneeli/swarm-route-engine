@@ -18,8 +18,8 @@ test("verify shows match, mismatch, waking and unavailable", async () => {
   expect((await outcomes(solved(400))).at(-1)).toEqual({ kind: "mismatch", ms: 12.5 });
   expect((await outcomes(reply(409, {}))).at(-1)).toEqual({ kind: "old-map" });
   expect((await outcomes(reply(429, {}))).at(-1)).toEqual({ kind: "busy" });
-  // The server gave up because it had too much to do.
-  expect((await outcomes(reply(504, {}))).at(-1)).toEqual({ kind: "busy" });
+  // Trying again would not help, because the run itself is too long.
+  expect((await outcomes(reply(504, {}))).at(-1)).toEqual({ kind: "too-long" });
   expect((await outcomes(reply(500, {}))).at(-1)).toEqual({ kind: "unavailable" });
   expect((await outcomes(() => Promise.reject(new TypeError("offline")))).at(-1)).toEqual({ kind: "unavailable" });
 

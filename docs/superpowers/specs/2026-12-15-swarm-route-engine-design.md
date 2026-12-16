@@ -44,7 +44,7 @@ The owner picked C.
 ## Architecture
 
 ```text
-Browser                                      Fly.io
+Browser                                      Render
 +-------------------------------+            +---------------------------+
 | React UI + MapLibre + deck.gl |            | api (Rust, axum)          |
 |        ^ typed arrays         |   HTTPS    |  /v1/solve    engine      |
@@ -134,7 +134,7 @@ To check citations before display, text is released sentence by sentence. If a l
 
 The fallback is a templated explanation built from the same facts, labeled "Computed summary". It covers quota exhaustion, timeouts and provider errors.
 
-Limits: 5 questions per IP per hour and a configurable global daily cap. Counters live in memory, so a restart resets them; OpenRouter's own limit is the backstop. The key exists only as a Fly.io secret. The app does not log questions, but a free model's provider may retain them, so the copilot panel says this and asks visitors not to enter personal information. Prefer a free model whose provider does not train on prompts. **[call]** The model is configurable and selected during implementation from models then available for free.
+Limits: 5 questions per IP per hour and a configurable global daily cap. Counters live in memory, so a restart resets them; OpenRouter's own limit is the backstop. The key exists only as a Render secret. The app does not log questions, but a free model's provider may retain them, so the copilot panel says this and asks visitors not to enter personal information. Prefer a free model whose provider does not train on prompts. **[call]** The model is configurable and selected during implementation from models then available for free.
 
 ## Interface
 
@@ -212,13 +212,13 @@ Each ACO mode must pass separately in each city, using the same default settings
 - **Playwright:** desktop, tablet and phone journeys for scenarios, painting, undo, deliveries, copilot, fallback, offline, API failure, keyboard use and both themes.
 - **Accessibility:** automated axe checks plus a manual keyboard pass.
 - **CI:** format, lint, tests, builds, Lighthouse, short k6 run, SBOM and Trivy scan. Fixable high or critical vulnerabilities fail the build.
-- **Deploy:** main deploys after CI passes, then smoke tests run on live URLs. Rollback uses the previous Vercel deployment and Fly.io image.
+- **Deploy:** main deploys after CI passes, then smoke tests run on live URLs. Rollback uses the previous Vercel and Render deployments.
 
 ## Hosting and cost
 
-Vercel hosts the web app. Fly.io runs one small machine that stops when idle. The target is under $5 per month **[call]**. The app remains useful while the API wakes because interactive solving is local.
+Vercel hosts the web app. Render runs one free instance that sleeps when idle and takes about a minute to wake. The target is $0 per month. The app remains useful while the API wakes because interactive solving is local.
 
-The owner signs in to Vercel and Fly.io and adds the deploy tokens and OpenRouter key as secrets. The site uses the free Vercel and Fly.io addresses, with no custom domain. **[call]**
+The owner connects the repository in Render and enters the OpenRouter key there. The site uses the free Vercel and Render addresses, with no custom domain. **[call]**
 
 ## Privacy and security
 
@@ -229,7 +229,7 @@ No accounts, cookies or visitor analytics. IP addresses are used in memory for r
 - **Design:** `impeccable` for interface direction and critique, `dataviz` for charts, Figma for the architecture diagram.
 - **Build:** `superpowers:writing-plans`, then `test-driven-development`.
 - **Verify:** Playwright, Chrome DevTools, `code-review`, `security-review`.
-- **Deploy:** `gh`, Vercel tools and the Fly.io CLI.
+- **Deploy:** `gh`, Vercel tools and the Render dashboard.
 
 ## Done when
 
