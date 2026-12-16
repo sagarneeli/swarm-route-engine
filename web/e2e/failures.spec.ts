@@ -22,6 +22,24 @@ test("without map tiles, streets are still drawn", async ({ page }) => {
   await expect(headline(page)).toContainText("Ants");
 });
 
+test("one lost map tile does not say the map is unavailable", async ({ page }) => {
+  let lost = false;
+  await page.route("https://tiles.openfreemap.org/planet/**/*.pbf", async (r) => {
+    if (!lost) {
+      lost = true;
+      return r.abort();
+    }
+    // The other tiles arrive after the failure.
+    await new Promise((done) => setTimeout(done, 500));
+    return r.continue();
+  });
+  const warned = page.waitForEvent("console", (m) => m.type() === "warning");
+  const loaded = page.waitForResponse((r) => r.url().endsWith(".pbf") && r.url().includes("/planet/") && r.ok());
+  await open(page);
+  await Promise.all([warned, loaded]);
+  await expect(page.getByText(/Water and street names are unavailable/)).toBeHidden();
+});
+
 test("a failed city download keeps the current city", async ({ page }) => {
   await open(page);
   await page.route("**/london*.graph", (r) => r.abort());

@@ -394,7 +394,7 @@ export function createApp(client: EngineClient, options: Options) {
     setOneWay: (oneWay: boolean) => set({ oneWay }),
     setTheme: (theme: State["theme"]) => set({ theme }),
     dismiss: () => set({ notice: null }),
-    basemapFailed: () => state.basemapFailed || set({ basemapFailed: true }),
+    setBasemapFailed: (basemapFailed: boolean) => state.basemapFailed === basemapFailed || set({ basemapFailed }),
   };
 
   /** Resolves when the visitor picks a different city before this one arrives. */

@@ -378,9 +378,16 @@ function draw(container: HTMLDivElement, app: App, client: EngineClient) {
     hovered = road;
     schedule();
   });
+  // One lost tile is not an outage, so only speak up while none has arrived.
+  let tiles = false;
+  map.on("sourcedata", (e) => {
+    if (tiles || e.sourceId !== "base" || !e.tile) return;
+    tiles = true;
+    app.setBasemapFailed(false);
+  });
   map.on("error", (e) => {
     console.warn(e.error.message);
-    app.basemapFailed();
+    if (!tiles) app.setBasemapFailed(true);
   });
   const stops = [client.onFrame(onFrame), app.subscribe(sync)];
   sync();
