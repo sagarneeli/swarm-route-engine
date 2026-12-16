@@ -18,5 +18,27 @@ Server compute time, API container limited to 1 CPU and 256 MB, 42,643 requests,
 | Dijkstra and A* | 0.51 ms | 1.4 ms | 1.8 ms | p95 under 100 ms |
 | 200 ants, 60 laps | 78 ms | 271 ms | 410 ms | p95 under 1.5 s |
 
-The Lighthouse score has no margin and varies with other work on the machine. It was measured before the map began drawing the streets itself, and has to be measured again. On GitHub's machines, which have no graphics card, performance is 66 and accessibility is 100. The phone has not been measured yet.
+The Lighthouse score in this table was measured before the map began drawing the streets itself. On GitHub's machines, which have no graphics card, performance is 66 and accessibility is 100. No physical phone has been measured yet.
+
+## Live site
+
+Measured on 2026-12-16 (UTC) from Boston. The website is on Vercel and the API on Render's free plan, which gives it a tenth of a processor.
+
+| Request, 100 each, one at a time | Server p50 | Server p95 | Server p99 | Round trip p95 |
+|---|---|---|---|---|
+| Dijkstra | 0.7 ms | 1.3 ms | 1.4 ms | 54 ms |
+| A* | 0.8 ms | 1.4 ms | 1.6 ms | 50 ms |
+| 200 ants, 60 laps | 758 ms | 2,851 ms | 3,563 ms | 2,914 ms |
+
+| Other measure | Result |
+|---|---|
+| Lighthouse mobile, performance, median of 5 | 95 (68 to 97) |
+| Lighthouse mobile, accessibility | 100 |
+| New exact route after a road change, 20 changes | p95 17.3 ms |
+| First copilot text, one question | 6.9 s |
+| Whole copilot answer, four questions | 4.0 to 9.1 s |
+| First reply after 17 idle minutes | 12.8 s |
+
+The ant runs miss the 1.5 s target on this server. They meet it with one full processor, as the container table shows. The page solves routes in the browser, so this only affects server checks and the copilot.
+
 Open the site with `?perf=1` to see frame times on any device.

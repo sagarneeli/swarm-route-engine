@@ -1,0 +1,753 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T04:23:31Z",
+  "title": "Design System: Swarm Route Engine",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#ece7da",
+        "tonalRamp": [
+          "oklch(15% 0.009 89)",
+          "oklch(26% 0.014 89)",
+          "oklch(38% 0.018 89)",
+          "oklch(49% 0.018 89)",
+          "oklch(61% 0.018 89)",
+          "oklch(72% 0.015 89)",
+          "oklch(84% 0.010 89)",
+          "oklch(95% 0.004 89)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#f7f4ea",
+        "tonalRamp": [
+          "oklch(15% 0.007 93)",
+          "oklch(26% 0.010 93)",
+          "oklch(38% 0.014 93)",
+          "oklch(49% 0.014 93)",
+          "oklch(61% 0.014 93)",
+          "oklch(72% 0.012 93)",
+          "oklch(84% 0.007 93)",
+          "oklch(95% 0.003 93)"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "#fffdf6",
+        "tonalRamp": [
+          "oklch(15% 0.005 94)",
+          "oklch(26% 0.007 94)",
+          "oklch(38% 0.009 94)",
+          "oklch(49% 0.009 94)",
+          "oklch(61% 0.009 94)",
+          "oklch(72% 0.008 94)",
+          "oklch(84% 0.005 94)",
+          "oklch(95% 0.002 94)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c2427",
+        "tonalRamp": [
+          "oklch(15% 0.006 223)",
+          "oklch(26% 0.010 223)",
+          "oklch(38% 0.013 223)",
+          "oklch(49% 0.013 223)",
+          "oklch(61% 0.013 223)",
+          "oklch(72% 0.011 223)",
+          "oklch(84% 0.007 223)",
+          "oklch(95% 0.003 223)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#505a5d",
+        "tonalRamp": [
+          "oklch(15% 0.007 218)",
+          "oklch(26% 0.010 218)",
+          "oklch(38% 0.013 218)",
+          "oklch(49% 0.013 218)",
+          "oklch(61% 0.013 218)",
+          "oklch(72% 0.011 218)",
+          "oklch(84% 0.007 218)",
+          "oklch(95% 0.003 218)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#cbc4b1",
+        "tonalRamp": [
+          "oklch(15% 0.014 90)",
+          "oklch(26% 0.020 90)",
+          "oklch(38% 0.027 90)",
+          "oklch(49% 0.027 90)",
+          "oklch(61% 0.027 90)",
+          "oklch(72% 0.023 90)",
+          "oklch(84% 0.015 90)",
+          "oklch(95% 0.005 90)"
+        ]
+      },
+      "ember": {
+        "role": "primary",
+        "displayName": "Ember",
+        "canonical": "#a3330d",
+        "tonalRamp": [
+          "oklch(15% 0.077 37)",
+          "oklch(26% 0.116 37)",
+          "oklch(38% 0.154 37)",
+          "oklch(49% 0.154 37)",
+          "oklch(61% 0.154 37)",
+          "oklch(72% 0.131 37)",
+          "oklch(84% 0.085 37)",
+          "oklch(95% 0.031 37)"
+        ]
+      },
+      "exact": {
+        "role": "secondary",
+        "displayName": "Survey Blue",
+        "canonical": "#00679b",
+        "tonalRamp": [
+          "oklch(15% 0.057 241)",
+          "oklch(26% 0.086 241)",
+          "oklch(38% 0.115 241)",
+          "oklch(49% 0.115 241)",
+          "oklch(61% 0.115 241)",
+          "oklch(72% 0.097 241)",
+          "oklch(84% 0.063 241)",
+          "oklch(95% 0.023 241)"
+        ]
+      },
+      "cleared": {
+        "role": "tertiary",
+        "displayName": "Faded Olive",
+        "canonical": "#7a6a00",
+        "tonalRamp": [
+          "oklch(15% 0.054 99)",
+          "oklch(26% 0.081 99)",
+          "oklch(38% 0.108 99)",
+          "oklch(49% 0.108 99)",
+          "oklch(61% 0.108 99)",
+          "oklch(72% 0.092 99)",
+          "oklch(84% 0.060 99)",
+          "oklch(95% 0.022 99)"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Desk (dark)",
+        "canonical": "#0e1214",
+        "tonalRamp": [
+          "oklch(15% 0.004 229)",
+          "oklch(26% 0.006 229)",
+          "oklch(38% 0.008 229)",
+          "oklch(49% 0.008 229)",
+          "oklch(61% 0.008 229)",
+          "oklch(72% 0.006 229)",
+          "oklch(84% 0.004 229)",
+          "oklch(95% 0.002 229)"
+        ]
+      },
+      "sheet-dark": {
+        "role": "neutral",
+        "displayName": "Sheet (dark)",
+        "canonical": "#171d1f",
+        "tonalRamp": [
+          "oklch(15% 0.005 220)",
+          "oklch(26% 0.007 220)",
+          "oklch(38% 0.010 220)",
+          "oklch(49% 0.010 220)",
+          "oklch(61% 0.010 220)",
+          "oklch(72% 0.008 220)",
+          "oklch(84% 0.005 220)",
+          "oklch(95% 0.002 220)"
+        ]
+      },
+      "field-dark": {
+        "role": "neutral",
+        "displayName": "Field (dark)",
+        "canonical": "#20282b",
+        "tonalRamp": [
+          "oklch(15% 0.006 223)",
+          "oklch(26% 0.009 223)",
+          "oklch(38% 0.013 223)",
+          "oklch(49% 0.013 223)",
+          "oklch(61% 0.013 223)",
+          "oklch(72% 0.011 223)",
+          "oklch(84% 0.007 223)",
+          "oklch(95% 0.003 223)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "#ece8dc",
+        "tonalRamp": [
+          "oklch(15% 0.008 92)",
+          "oklch(26% 0.012 92)",
+          "oklch(38% 0.017 92)",
+          "oklch(49% 0.017 92)",
+          "oklch(61% 0.017 92)",
+          "oklch(72% 0.014 92)",
+          "oklch(84% 0.009 92)",
+          "oklch(95% 0.003 92)"
+        ]
+      },
+      "ink-soft-dark": {
+        "role": "neutral",
+        "displayName": "Soft Ink (dark)",
+        "canonical": "#a4adae",
+        "tonalRamp": [
+          "oklch(15% 0.005 205)",
+          "oklch(26% 0.008 205)",
+          "oklch(38% 0.010 205)",
+          "oklch(49% 0.010 205)",
+          "oklch(61% 0.010 205)",
+          "oklch(72% 0.009 205)",
+          "oklch(84% 0.006 205)",
+          "oklch(95% 0.002 205)"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule (dark)",
+        "canonical": "#343e41",
+        "tonalRamp": [
+          "oklch(15% 0.007 218)",
+          "oklch(26% 0.011 218)",
+          "oklch(38% 0.014 218)",
+          "oklch(49% 0.014 218)",
+          "oklch(61% 0.014 218)",
+          "oklch(72% 0.012 218)",
+          "oklch(84% 0.008 218)",
+          "oklch(95% 0.003 218)"
+        ]
+      },
+      "ember-dark": {
+        "role": "primary",
+        "displayName": "Ember (dark)",
+        "canonical": "#ffbe66",
+        "tonalRamp": [
+          "oklch(15% 0.064 73)",
+          "oklch(26% 0.097 73)",
+          "oklch(38% 0.129 73)",
+          "oklch(49% 0.129 73)",
+          "oklch(61% 0.129 73)",
+          "oklch(72% 0.109 73)",
+          "oklch(84% 0.071 73)",
+          "oklch(95% 0.026 73)"
+        ]
+      },
+      "exact-dark": {
+        "role": "secondary",
+        "displayName": "Survey Blue (dark)",
+        "canonical": "#68d4ec",
+        "tonalRamp": [
+          "oklch(15% 0.052 214)",
+          "oklch(26% 0.078 214)",
+          "oklch(38% 0.104 214)",
+          "oklch(49% 0.104 214)",
+          "oklch(61% 0.104 214)",
+          "oklch(72% 0.089 214)",
+          "oklch(84% 0.057 214)",
+          "oklch(95% 0.021 214)"
+        ]
+      },
+      "cleared-dark": {
+        "role": "tertiary",
+        "displayName": "Faded Olive (dark)",
+        "canonical": "#a39a3c",
+        "tonalRamp": [
+          "oklch(15% 0.058 104)",
+          "oklch(26% 0.086 104)",
+          "oklch(38% 0.115 104)",
+          "oklch(49% 0.115 104)",
+          "oklch(61% 0.115 104)",
+          "oklch(72% 0.098 104)",
+          "oklch(84% 0.063 104)",
+          "oklch(95% 0.023 104)"
+        ]
+      },
+      "map-land": {
+        "role": "neutral",
+        "displayName": "Land",
+        "canonical": "#f3efe4",
+        "tonalRamp": [
+          "oklch(15% 0.008 90)",
+          "oklch(26% 0.011 90)",
+          "oklch(38% 0.015 90)",
+          "oklch(49% 0.015 90)",
+          "oklch(61% 0.015 90)",
+          "oklch(72% 0.013 90)",
+          "oklch(84% 0.008 90)",
+          "oklch(95% 0.003 90)"
+        ]
+      },
+      "map-water": {
+        "role": "neutral",
+        "displayName": "Water",
+        "canonical": "#c3d6da",
+        "tonalRamp": [
+          "oklch(15% 0.011 212)",
+          "oklch(26% 0.016 212)",
+          "oklch(38% 0.021 212)",
+          "oklch(49% 0.021 212)",
+          "oklch(61% 0.021 212)",
+          "oklch(72% 0.018 212)",
+          "oklch(84% 0.012 212)",
+          "oklch(95% 0.004 212)"
+        ]
+      },
+      "map-park": {
+        "role": "neutral",
+        "displayName": "Park",
+        "canonical": "#dfe3cd",
+        "tonalRamp": [
+          "oklch(15% 0.015 115)",
+          "oklch(26% 0.022 115)",
+          "oklch(38% 0.030 115)",
+          "oklch(49% 0.030 115)",
+          "oklch(61% 0.030 115)",
+          "oklch(72% 0.025 115)",
+          "oklch(84% 0.016 115)",
+          "oklch(95% 0.006 115)"
+        ]
+      },
+      "map-street": {
+        "role": "neutral",
+        "displayName": "Street",
+        "canonical": "#aca696",
+        "tonalRamp": [
+          "oklch(15% 0.012 90)",
+          "oklch(26% 0.018 90)",
+          "oklch(38% 0.024 90)",
+          "oklch(49% 0.024 90)",
+          "oklch(61% 0.024 90)",
+          "oklch(72% 0.020 90)",
+          "oklch(84% 0.013 90)",
+          "oklch(95% 0.005 90)"
+        ]
+      },
+      "map-label": {
+        "role": "neutral",
+        "displayName": "Map Label",
+        "canonical": "#4b5357",
+        "tonalRamp": [
+          "oklch(15% 0.006 229)",
+          "oklch(26% 0.009 229)",
+          "oklch(38% 0.012 229)",
+          "oklch(49% 0.012 229)",
+          "oklch(61% 0.012 229)",
+          "oklch(72% 0.010 229)",
+          "oklch(84% 0.007 229)",
+          "oklch(95% 0.002 229)"
+        ]
+      },
+      "map-trail-weak": {
+        "role": "primary",
+        "displayName": "Weak Trail",
+        "canonical": "#eeb280",
+        "tonalRamp": [
+          "oklch(15% 0.048 61)",
+          "oklch(26% 0.072 61)",
+          "oklch(38% 0.096 61)",
+          "oklch(49% 0.096 61)",
+          "oklch(61% 0.096 61)",
+          "oklch(72% 0.081 61)",
+          "oklch(84% 0.053 61)",
+          "oklch(95% 0.019 61)"
+        ]
+      },
+      "map-trail-mid": {
+        "role": "primary",
+        "displayName": "Building Trail",
+        "canonical": "#e06220",
+        "tonalRamp": [
+          "oklch(15% 0.087 44)",
+          "oklch(26% 0.130 44)",
+          "oklch(38% 0.174 44)",
+          "oklch(49% 0.174 44)",
+          "oklch(61% 0.174 44)",
+          "oklch(72% 0.148 44)",
+          "oklch(84% 0.095 44)",
+          "oklch(95% 0.035 44)"
+        ]
+      },
+      "map-trail-strong": {
+        "role": "primary",
+        "displayName": "Strong Trail",
+        "canonical": "#9e280a",
+        "tonalRamp": [
+          "oklch(15% 0.079 34)",
+          "oklch(26% 0.119 34)",
+          "oklch(38% 0.159 34)",
+          "oklch(49% 0.159 34)",
+          "oklch(61% 0.159 34)",
+          "oklch(72% 0.135 34)",
+          "oklch(84% 0.087 34)",
+          "oklch(95% 0.032 34)"
+        ]
+      },
+      "map-ant": {
+        "role": "primary",
+        "displayName": "Ant",
+        "canonical": "#4a1204",
+        "tonalRamp": [
+          "oklch(15% 0.044 35)",
+          "oklch(26% 0.066 35)",
+          "oklch(38% 0.088 35)",
+          "oklch(49% 0.088 35)",
+          "oklch(61% 0.088 35)",
+          "oklch(72% 0.075 35)",
+          "oklch(84% 0.048 35)",
+          "oklch(95% 0.018 35)"
+        ]
+      },
+      "map-land-dark": {
+        "role": "neutral",
+        "displayName": "Land (dark)",
+        "canonical": "#14191b",
+        "tonalRamp": [
+          "oklch(15% 0.004 224)",
+          "oklch(26% 0.006 224)",
+          "oklch(38% 0.009 224)",
+          "oklch(49% 0.009 224)",
+          "oklch(61% 0.009 224)",
+          "oklch(72% 0.007 224)",
+          "oklch(84% 0.005 224)",
+          "oklch(95% 0.002 224)"
+        ]
+      },
+      "map-water-dark": {
+        "role": "neutral",
+        "displayName": "Water (dark)",
+        "canonical": "#0b2229",
+        "tonalRamp": [
+          "oklch(15% 0.016 221)",
+          "oklch(26% 0.024 221)",
+          "oklch(38% 0.032 221)",
+          "oklch(49% 0.032 221)",
+          "oklch(61% 0.032 221)",
+          "oklch(72% 0.027 221)",
+          "oklch(84% 0.017 221)",
+          "oklch(95% 0.006 221)"
+        ]
+      },
+      "map-park-dark": {
+        "role": "neutral",
+        "displayName": "Park (dark)",
+        "canonical": "#182320",
+        "tonalRamp": [
+          "oklch(15% 0.008 176)",
+          "oklch(26% 0.012 176)",
+          "oklch(38% 0.017 176)",
+          "oklch(49% 0.017 176)",
+          "oklch(61% 0.017 176)",
+          "oklch(72% 0.014 176)",
+          "oklch(84% 0.009 176)",
+          "oklch(95% 0.003 176)"
+        ]
+      },
+      "map-street-dark": {
+        "role": "neutral",
+        "displayName": "Street (dark)",
+        "canonical": "#485255",
+        "tonalRamp": [
+          "oklch(15% 0.007 218)",
+          "oklch(26% 0.010 218)",
+          "oklch(38% 0.014 218)",
+          "oklch(49% 0.014 218)",
+          "oklch(61% 0.014 218)",
+          "oklch(72% 0.012 218)",
+          "oklch(84% 0.008 218)",
+          "oklch(95% 0.003 218)"
+        ]
+      },
+      "map-label-dark": {
+        "role": "neutral",
+        "displayName": "Map Label (dark)",
+        "canonical": "#a7b0b1",
+        "tonalRamp": [
+          "oklch(15% 0.005 205)",
+          "oklch(26% 0.008 205)",
+          "oklch(38% 0.010 205)",
+          "oklch(49% 0.010 205)",
+          "oklch(61% 0.010 205)",
+          "oklch(72% 0.009 205)",
+          "oklch(84% 0.006 205)",
+          "oklch(95% 0.002 205)"
+        ]
+      },
+      "map-trail-weak-dark": {
+        "role": "primary",
+        "displayName": "Weak Trail (dark)",
+        "canonical": "#682c16",
+        "tonalRamp": [
+          "oklch(15% 0.046 40)",
+          "oklch(26% 0.069 40)",
+          "oklch(38% 0.093 40)",
+          "oklch(49% 0.093 40)",
+          "oklch(61% 0.093 40)",
+          "oklch(72% 0.079 40)",
+          "oklch(84% 0.051 40)",
+          "oklch(95% 0.019 40)"
+        ]
+      },
+      "map-trail-mid-dark": {
+        "role": "primary",
+        "displayName": "Building Trail (dark)",
+        "canonical": "#e25c20",
+        "tonalRamp": [
+          "oklch(15% 0.090 41)",
+          "oklch(26% 0.135 41)",
+          "oklch(38% 0.180 41)",
+          "oklch(49% 0.180 41)",
+          "oklch(61% 0.180 41)",
+          "oklch(72% 0.153 41)",
+          "oklch(84% 0.099 41)",
+          "oklch(95% 0.036 41)"
+        ]
+      },
+      "map-trail-strong-dark": {
+        "role": "primary",
+        "displayName": "Strong Trail (dark)",
+        "canonical": "#ffbe66",
+        "tonalRamp": [
+          "oklch(15% 0.064 73)",
+          "oklch(26% 0.097 73)",
+          "oklch(38% 0.129 73)",
+          "oklch(49% 0.129 73)",
+          "oklch(61% 0.129 73)",
+          "oklch(72% 0.109 73)",
+          "oklch(84% 0.071 73)",
+          "oklch(95% 0.026 73)"
+        ]
+      },
+      "map-ant-dark": {
+        "role": "primary",
+        "displayName": "Ant (dark)",
+        "canonical": "#fff4dc",
+        "tonalRamp": [
+          "oklch(15% 0.017 86)",
+          "oklch(26% 0.025 86)",
+          "oklch(38% 0.034 86)",
+          "oklch(49% 0.034 86)",
+          "oklch(61% 0.034 86)",
+          "oklch(72% 0.029 86)",
+          "oklch(84% 0.018 86)",
+          "oklch(95% 0.007 86)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The result in one sentence."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Product name in the header."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Controls, table cells and answers."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Explanations and status messages."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, axis notes and setting hints."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Map credit, stop numbers, citations and phone tool names."
+      },
+      "coordinate": {
+        "displayName": "Coordinate",
+        "purpose": "Latitude and longitude on the map frame."
+      }
+    },
+    "shadows": [
+      {
+        "name": "map-light",
+        "value": "0 2px 10px rgb(60 48 20 / 0.16)",
+        "purpose": "Markers, instructions and notices on the map."
+      },
+      {
+        "name": "map-dark",
+        "value": "0 2px 12px rgb(0 0 0 / 0.5)",
+        "purpose": "The same objects in the dark theme."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "150ms ease-out",
+        "purpose": "Background and border changes on buttons and menus."
+      },
+      {
+        "name": "map-loading",
+        "value": "200ms ease-out",
+        "purpose": "Map dims to half opacity while a city loads."
+      },
+      {
+        "name": "progress-spin",
+        "value": "1s linear infinite",
+        "purpose": "Marks an engine run in progress."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked",
+        "value": "56rem"
+      },
+      {
+        "name": "phone",
+        "value": "34rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Runs, pauses or repeats the search. One per screen.",
+      "html": "<button class=\"ds-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3l14 9-14 9z\"/></svg>Run</button>",
+      "css": ".ds-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-primary:hover { background: var(--field); border-color: var(--ink-soft); } .ds-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-primary, .ds-primary:hover { background: var(--ink); border-color: var(--ink); color: var(--sheet); } .ds-primary { min-width: 7.5rem; font-weight: 600; }"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action.",
+      "html": "<button class=\"ds-button\">Copy link</button>",
+      "css": ".ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-button:hover { background: var(--field); border-color: var(--ink-soft); } .ds-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-button:disabled { color: var(--ink-soft); opacity: 0.6; cursor: default; }"
+    },
+    {
+      "name": "Map Tool, Pressed",
+      "kind": "button",
+      "refersTo": "button-pressed",
+      "description": "The active map editing tool.",
+      "html": "<button class=\"ds-tool\" aria-pressed=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.9 4.9l14.2 14.2\"/></svg>Close road</button>",
+      "css": ".ds-tool { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-tool:hover { background: var(--field); border-color: var(--ink-soft); } .ds-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-tool[aria-pressed=\"true\"], .ds-tool[aria-pressed=\"true\"]:hover { background: var(--ink); border-color: var(--ink); color: var(--sheet); }"
+    },
+    {
+      "name": "Menu",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Native menu for city, trip and speed.",
+      "html": "<label class=\"ds-picker\">City <select class=\"ds-select\"><option>Boston</option><option>London</option></select></label>",
+      "css": ".ds-picker { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-soft); font: 400 0.9375rem/1.5 var(--sans); } .ds-select { min-width: 9.5rem; min-height: 2.5rem; padding: 0 0.625rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font: inherit; font-weight: 600; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-select:hover { background: var(--field); border-color: var(--ink-soft); } .ds-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labeled entry field.",
+      "html": "<label class=\"ds-field\">Find a street<input class=\"ds-input\" type=\"search\"></label>",
+      "css": ".ds-field { display: grid; gap: 0.375rem; color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); font-weight: 600; } .ds-input { min-height: 2.5rem; padding: 0 0.625rem; border: 1px solid var(--ink-soft); border-radius: 6px; background: var(--field); color: inherit; font: inherit; font-weight: 400; } .ds-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Switches the panel between Progress, Edit and Copilot.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Details\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Progress</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Edit</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Copilot</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--rule); } .ds-tab { min-height: 2.75rem; padding: 0 0.125rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-soft); font: 400 0.9375rem/1.5 var(--sans); cursor: pointer; } .ds-tab:hover { color: var(--ink); } .ds-tab[aria-selected=\"true\"] { border-color: var(--ink); color: var(--ink); font-weight: 600; } .ds-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Comparison Table",
+      "kind": "custom",
+      "description": "Results by method. Line samples match the map and chart. Times are sample data.",
+      "html": "<table class=\"ds-table\"><thead><tr><th scope=\"col\">Method</th><th scope=\"col\">Drive time</th><th scope=\"col\">Against best</th></tr></thead><tbody><tr><th scope=\"row\"><i class=\"ds-line\"></i>Ants</th><td>8 min 54 s</td><td>best</td></tr><tr><th scope=\"row\"><i class=\"ds-line ds-line-exact\"></i>Dijkstra</th><td>8 min 54 s</td><td>best</td></tr></tbody></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); font-variant-numeric: tabular-nums; } .ds-table th, .ds-table td { padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: right; } .ds-table th:first-child { text-align: left; } .ds-table thead th { color: var(--ink-soft); font-size: 0.8125rem; } .ds-line { display: inline-block; width: 1.5rem; margin-right: 0.625rem; vertical-align: middle; border-top: 5px solid var(--ember); } .ds-line-exact { border-top: 3px dashed var(--exact); } .ds-line-cleared { border-top: 3px dotted var(--cleared); }"
+    },
+    {
+      "name": "Map Markers",
+      "kind": "custom",
+      "description": "Start, finish and numbered delivery stop.",
+      "html": "<div class=\"ds-markers\"><span class=\"ds-marker ds-start\" role=\"img\" aria-label=\"Start\"></span><span class=\"ds-marker ds-finish\" role=\"img\" aria-label=\"Finish\"></span><span class=\"ds-marker ds-stop\" role=\"img\" aria-label=\"Stop 1\">1</span></div>",
+      "css": ".ds-markers { display: flex; gap: 1rem; } .ds-marker { position: relative; box-sizing: border-box; width: 1.5rem; height: 1.5rem; border: 3px solid var(--ink); background: var(--field); color: var(--ink); box-shadow: var(--shade); cursor: grab; } .ds-start { border-radius: 50%; } .ds-finish::after { content: \"\"; position: absolute; inset: 3px; background: var(--ink); } .ds-stop { display: grid; place-items: center; border-width: 2px; border-radius: 5px; font: 600 0.75rem/1 var(--sans); }"
+    },
+    {
+      "name": "Map Frame",
+      "kind": "custom",
+      "description": "Coordinate frame around the map. In the app its bands follow the view.",
+      "html": "<svg class=\"ds-frame\" viewBox=\"0 0 320 160\" aria-hidden=\"true\"><path d=\"M0 0H110V5H0ZM220 0H320V5H220ZM0 155H110V160H0ZM220 155H320V160H220ZM0 0H5V50H0ZM0 105H5V160H0ZM315 0H320V50H315ZM315 105H320V160H315Z\"/><rect x=\"0.5\" y=\"0.5\" width=\"319\" height=\"159\"/><rect x=\"5\" y=\"5\" width=\"310\" height=\"150\"/><text x=\"114\" y=\"17\">71°06′00″W</text></svg>",
+      "css": ".ds-frame { display: block; width: 100%; max-width: 320px; background: var(--sheet); } .ds-frame path { fill: var(--ink); } .ds-frame rect { fill: none; stroke: var(--ink); } .ds-frame text { fill: var(--ink); font: 400 0.6875rem var(--mono); paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Citation",
+      "kind": "chip",
+      "description": "Opens the fact behind a sentence in an answer.",
+      "html": "<button class=\"ds-cite\" aria-label=\"Fact 1\">1</button>",
+      "css": ".ds-cite { display: inline-grid; place-items: center; min-width: 1.5rem; min-height: 1.5rem; margin: 0 0.125rem; padding: 0 0.25rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font: 600 0.75rem/1.5 var(--sans); cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-cite:hover { background: var(--field); border-color: var(--ink-soft); } .ds-cite:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Survey Sheet",
+    "overview": "The interface is a printed survey sheet that happens to be alive. The map fills most of the screen inside a ruled frame with real coordinates. Around it sit warm paper, near-black ink and plain controls, so the only strong color belongs to the thing being studied: the ants' trail and the exact route it is measured against.\n\nEverything beside the map reads like the margin of that sheet. Results are a ruled table, not a row of cards. Type is one sans family at modest sizes, with monospace kept for coordinates. The light theme is paper and the dark theme is the same sheet at night, with the same roles and the same hierarchy.\n\nMotion carries information. Ants move along the routes they chose and trails strengthen lap by lap. The interface itself barely moves.",
+    "keyCharacteristics": [
+      "A map-first layout with a survey frame that follows the view.",
+      "Warm paper and ink neutrals, with color reserved for data.",
+      "Line style and color together identify each method.",
+      "Flat surfaces divided by thin rules.",
+      "Light and dark themes with equal standing."
+    ],
+    "rules": [
+      {
+        "name": "The Data Owns Color Rule",
+        "body": "Ember, Survey Blue and Faded Olive identify results. Buttons, tabs and panels use ink and paper. Focus is the one exception, and it uses Survey Blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Cues Rule",
+        "body": "Color never stands alone. Ants are a solid line, exact methods are dashed, and cleared trails are dotted, on every surface where they appear.",
+        "section": "colors"
+      },
+      {
+        "name": "The Steady Numbers Rule",
+        "body": "Numbers that change or line up in columns use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Coordinates Only Rule",
+        "body": "Monospace belongs to measurements on the map. Interface text stays in the sans family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Map Shadow Rule",
+        "body": "A shadow means an object is lying on the map. Nothing in the header, controls or panel has one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give the map the largest area at every screen size.",
+      "**Do** use the same color and line style for a method on the map, in the chart and in tables.",
+      "**Do** define every new color for both themes and check it against WCAG AA.",
+      "**Do** use ink fill for the run action and the active map tool.",
+      "**Do** separate rows and sections with 1px rules and space.",
+      "**Do** start paused and remove interface transitions when the visitor prefers reduced motion."
+    ],
+    "donts": [
+      "**Don't** use Ember or Faded Olive for buttons, links or decoration.",
+      "**Don't** rely on color alone to identify a method, marker or road change.",
+      "**Don't** put results in cards or add shadows outside the map.",
+      "**Don't** set interface text in monospace.",
+      "**Don't** cover or hide the map credit."
+    ]
+  }
+}
