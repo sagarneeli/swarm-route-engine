@@ -8,6 +8,8 @@ colors:
   ink: "#1c2427"
   ink-soft: "#505a5d"
   rule: "#cbc4b1"
+  edge: "#8d8674"
+  well: "#e0dac9"
   ember: "#a3330d"
   exact: "#00679b"
   cleared: "#7a6a00"
@@ -17,6 +19,8 @@ colors:
   ink-dark: "#ece8dc"
   ink-soft-dark: "#a4adae"
   rule-dark: "#343e41"
+  edge-dark: "#6a7679"
+  well-dark: "#070a0b"
   ember-dark: "#ffbe66"
   exact-dark: "#68d4ec"
   cleared-dark: "#a39a3c"
@@ -81,6 +85,8 @@ typography:
     fontWeight: 400
 rounded:
   control: "10px"
+  tray: "13px"
+  menu: "14px"
 spacing:
   xs: "0.375rem"
   sm: "0.5rem"
@@ -115,7 +121,7 @@ components:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "0 0.625rem"
+    padding: "0 2.25rem 0 0.875rem"
     height: "2.5rem"
   input:
     backgroundColor: "{colors.field}"
@@ -123,11 +129,17 @@ components:
     rounded: "{rounded.control}"
     padding: "0 0.625rem"
     height: "2.5rem"
+  tray:
+    backgroundColor: "{colors.well}"
+    rounded: "{rounded.tray}"
+    padding: "0.25rem"
   tab:
     textColor: "{colors.ink-soft}"
-    padding: "0 0.125rem"
-    height: "2.75rem"
+    rounded: "{rounded.control}"
+    padding: "0 0.5rem"
+    height: "2.5rem"
   tab-selected:
+    backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
 ---
 
@@ -168,8 +180,10 @@ Warm paper and cool ink, with one hot color for ants and one cold color for exac
 - **Sheet** (`sheet`): buttons, menus and messages that float over the map.
 - **Field** (`field`): text inputs, hovered controls and map markers.
 - **Ink** (`ink`): main text, the map frame, and the fill of primary and pressed buttons.
-- **Soft Ink** (`ink-soft`): notes, field names, inactive tabs, and input borders.
+- **Soft Ink** (`ink-soft`): notes, field names, inactive tabs, and checkbox borders.
 - **Rule** (`rule`): table lines, dividers and button borders.
+- **Edge** (`edge`): text field borders, and buttons and menus on hover.
+- **Well** (`well`): the tray behind the map tools and the tabs.
 
 ### Map
 - **Base map** (`map-land`, `map-water`, `map-park`, `map-street`, `map-label`): quiet tints, so trails stay the strongest marks. Place names carry a halo in the land color.
@@ -216,14 +230,17 @@ Loading content reserves its space, so the headline and panel do not jump when a
 
 ## Elevation & Depth
 
-The system is flat. The page, controls and inputs are separated by tone and 1px rules. Only objects that sit on top of the map cast a shadow.
+The system is flat. The page, controls and inputs are separated by tone and 1px rules. Objects that sit on top of the map cast a shadow, and so does an open menu. The selected tab has a faint one.
 
 ### Shadow Vocabulary
 - **On the map, light** (`box-shadow: 0 2px 10px rgb(60 48 20 / 0.16)`): markers, instructions and notices.
 - **On the map, dark** (`box-shadow: 0 2px 12px rgb(0 0 0 / 0.5)`): the same objects at night.
+- **Open menu, light** (`box-shadow: 0 12px 32px -8px rgb(60 48 20 / 0.28), 0 2px 6px rgb(60 48 20 / 0.08)`): a menu while it is open.
+- **Open menu, dark** (`box-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.3)`): the same menu at night.
+- **Selected tab** (`box-shadow: 0 1px 3px rgb(0 0 0 / 0.14)`): lifts the tab off its tray.
 
 ### Named Rules
-**The Map Shadow Rule.** A shadow means an object is lying on the map. Nothing in the header, controls or panel has one.
+**The Map Shadow Rule.** A shadow means an object is lying on the map. In the header, controls and panel, only an open menu and the selected tab have one.
 
 ## Shapes
 
@@ -238,7 +255,7 @@ Icons are 1.125rem outlines with a 1.75 stroke.
 ### Buttons
 Plain, quiet and the same height everywhere.
 - **Shape:** rounded (10px), at least 2.5rem tall, with a 1px Rule border on Sheet. A press shrinks the button slightly.
-- **Primary:** Ink fill with Sheet text at weight 600, and at least 7.5rem wide so its label can change without moving its neighbors. Only the run control uses it.
+- **Primary:** Ink fill with Sheet text at weight 600, and at least 8rem wide (7.5rem on phones) so its label can change without moving its neighbors. Only the run control uses it.
 - **Hover / Focus:** the fill moves to Field and the border darkens over 150ms. Keyboard focus adds a 2px Survey Blue outline with a 2px offset.
 - **Tools:** the map tools share one tray with 13px corners and no borders of their own. An active tool takes the same Ink fill as the primary button.
 - **Disabled:** Soft Ink text at 60% opacity.
