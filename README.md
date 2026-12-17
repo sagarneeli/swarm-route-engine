@@ -20,7 +20,7 @@ One Rust engine runs in the browser as WebAssembly and on the server as a native
 
 | Deliveries in London | Copilot with cited facts |
 |---|---|
-| ![Ten deliveries in London, light theme](docs/images/desktop-light.png) | ![Copilot answer with fact numbers, dark theme](docs/images/copilot.png) |
+| ![Ten deliveries in London, light theme](docs/images/desktop-light.png) | ![Copilot summary with fact numbers, dark theme](docs/images/copilot.png) |
 
 <img src="docs/images/phone.png" width="260" alt="The app on a phone-sized screen">
 
