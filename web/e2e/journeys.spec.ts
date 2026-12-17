@@ -125,3 +125,15 @@ test("opening the details keeps the whole trip in view", async ({ page }) => {
     }
   }).toPass({ timeout: 5000 });
 });
+
+test("the map keeps its size when a run ends", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop-light");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  const height = async () => (await page.locator(".controls").boundingBox())!.height;
+  await expect(button(page, "Pause")).toBeVisible();
+  const running = await height();
+  expect(running, "one row of controls").toBeLessThan(80);
+  await finish(page);
+  expect(await height()).toBe(running);
+});

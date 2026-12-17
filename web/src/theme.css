@@ -114,8 +114,19 @@ main {
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 0.75rem;
   padding: 0.75rem 0 0.875rem 1rem;
+}
+
+/* Wide enough for "Run again", so the map does not resize when a run ends. */
+@media (min-width: 34.01rem) {
+  .controls .primary {
+    min-width: 8rem;
+  }
+
+  .controls .tools button {
+    padding-inline: 0.75rem;
+  }
 }
 
 .controls > div {
@@ -345,7 +356,7 @@ button.primary {
 }
 
 .controls .tools {
-  gap: 0.125rem;
+  gap: 0;
 }
 
 .tools button:not([aria-pressed="true"]) {
