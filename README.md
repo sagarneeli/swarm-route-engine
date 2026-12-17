@@ -118,7 +118,7 @@ All are optional environment variables for the API.
 |---|---|---|
 | `OPENROUTER_API_KEY` | none | Turns on AI answers. Compose reads it from a `.env` file, which Git ignores. |
 | `OPENROUTER_MODEL` | two free models | Comma-separated, tried in order. See [how they were chosen](docs/decisions/model.md). |
-| `COPILOT_DAILY_LIMIT` | 25 | AI answers a day for everyone together |
+| `COPILOT_DAILY_LIMIT` | 15 | AI answers a day for everyone together |
 | `ALLOWED_ORIGINS` | localhost | Websites that may call the API |
 | `SOLVE_WORKERS` | 2 | Routes solved at the same time |
 | `SOLVE_LIMIT_SECONDS` | 2 | Longest a solve may take |
