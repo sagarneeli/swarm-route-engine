@@ -38,7 +38,7 @@ fn main() -> Result<(), Failure> {
         solve_limit: Duration::from_secs(setting("SOLVE_LIMIT_SECONDS", "2").parse()?),
         visitor_header: setting("VISITOR_HEADER", "x-visitor-address").parse()?,
         model,
-        daily_answers: setting("COPILOT_DAILY_LIMIT", "25").parse()?,
+        daily_answers: setting("COPILOT_DAILY_LIMIT", "15").parse()?,
     };
     serve(port, config)
 }
