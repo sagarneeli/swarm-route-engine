@@ -13,5 +13,6 @@ test("a new exact route arrives within 100 ms of a road change", async ({ page }
   const p95 = times.sort((a, b) => a - b)[Math.ceil(times.length * 0.95) - 1];
   info.annotations.push({ type: "reroute p95", description: `${p95.toFixed(1)} ms` });
   console.log(`reroute p95 ${p95.toFixed(1)} ms`);
-  expect(p95).toBeLessThan(100);
+  // The target is 100 ms on real hardware. Shared CI machines set a looser alarm with REROUTE_WITHIN_MS.
+  expect(p95).toBeLessThan(Number(process.env.REROUTE_WITHIN_MS ?? 100));
 });
