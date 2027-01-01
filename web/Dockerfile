@@ -11,7 +11,7 @@ RUN --mount=type=cache,id=web-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/.tools \
     mkdir -p web/src/engine && scripts/build-wasm.sh
 
-FROM node:24.24.0-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS site
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS site
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
